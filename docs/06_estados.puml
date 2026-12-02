@@ -1,0 +1,24 @@
+@startuml
+title Diagrama de Estados - Peça
+
+state "Sem Estoque" as SemEstoque
+state "Estoque Baixo" as EstoqueBaixo
+state "Disponível" as Disponivel
+state "Inativa" as Inativa
+
+[*] --> SemEstoque : cadastrar peça (saldo zero)
+
+SemEstoque --> EstoqueBaixo : registrar entrada [saldo > 0 e saldo <= mínimo]
+SemEstoque --> Disponivel : registrar entrada [saldo > mínimo]
+SemEstoque --> Inativa : desativar peça
+
+EstoqueBaixo --> EstoqueBaixo : registrar entrada ou saída [0 < saldo <= mínimo]
+EstoqueBaixo --> Disponivel : registrar entrada [saldo > mínimo]
+EstoqueBaixo --> SemEstoque : registrar saída [saldo = 0]
+
+Disponivel --> Disponivel : registrar entrada ou saída [saldo > mínimo]
+Disponivel --> EstoqueBaixo : registrar saída [0 < saldo <= mínimo]
+Disponivel --> SemEstoque : registrar saída [saldo = 0]
+
+Inativa --> SemEstoque : reativar peça
+@enduml

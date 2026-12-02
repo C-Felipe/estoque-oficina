@@ -1,0 +1,37 @@
+@startuml
+title Diagrama de Casos de Uso - Sistema de Estoque de Peças
+left to right direction
+
+actor "Mecânico" as Mec
+actor "Responsável pelo Estoque" as Resp
+
+rectangle "Sistema de Estoque de Peças" {
+  usecase "Autenticar" as UC01
+  usecase "Consultar peças e saldo" as UC02
+  usecase "Gerenciar peças" as UC03
+  usecase "Registrar entrada de peça" as UC04
+  usecase "Registrar saída de peça" as UC05
+  usecase "Consultar histórico de movimentações" as UC06
+  usecase "Validar saldo disponível" as UC07
+  usecase "Alertar estoque baixo" as UC08
+}
+
+Mec --> UC01
+Mec --> UC02
+
+Resp --> UC01
+Resp --> UC02
+Resp --> UC03
+Resp --> UC04
+Resp --> UC05
+Resp --> UC06
+
+UC05 ..> UC07 : <<include>>
+UC08 .> UC05 : <<extend>>
+UC08 .> UC04 : <<extend>>
+
+note right of UC03
+  Inclui cadastrar, atualizar,
+  desativar e consultar peças.
+end note
+@enduml

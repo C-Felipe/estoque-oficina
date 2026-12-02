@@ -1,0 +1,38 @@
+@startuml
+title Diagrama de Atividades - Registrar Saída de Peça
+
+|Responsável pelo Estoque|
+start
+:Abrir tela de saída de peça;
+:Buscar peça pelo nome ou código;
+
+|Sistema|
+:Pesquisar peça no estoque;
+if (Peça encontrada?) then (não)
+  :Exibir mensagem "Peça não encontrada";
+  stop
+else (sim)
+endif
+
+|Responsável pelo Estoque|
+:Informar quantidade retirada e observação;
+
+|Sistema|
+if (Saldo suficiente?) then (não)
+  :Exibir mensagem "Saldo insuficiente";
+  stop
+else (sim)
+endif
+:Subtrair quantidade do saldo da peça;
+:Atualizar status da peça;
+:Registrar movimentação de saída no histórico;
+if (Saldo abaixo do estoque mínimo?) then (sim)
+  :Exibir alerta de estoque baixo;
+else (não)
+endif
+:Exibir confirmação da saída;
+
+|Responsável pelo Estoque|
+:Visualizar confirmação;
+stop
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+title Diagrama de Sequência - Registrar Saída de Peça
+
+actor "Responsável pelo Estoque" as Resp
+boundary "TelaSaida" as Tela
+control "MovimentacaoController" as Ctrl
+participant "MovimentacaoService" as Svc
+participant "PecaRepository" as PecaRepo
+participant "MovimentacaoRepository" as MovRepo
+participant "peca : Peca" as Peca
+
+Resp -> Tela : informa peça, quantidade e observação
+Tela -> Ctrl : registrarSaida(pecaId, quantidade, usuarioId, obs)
+Ctrl -> Svc : registrarSaida(pecaId, quantidade, usuarioId, obs)
+Svc -> PecaRepo : buscarPorId(pecaId)
+PecaRepo --> Svc : peca
+
+alt peça não encontrada
+  Svc --> Ctrl : erro "Peça não encontrada"
+  Ctrl --> Tela : erro
+  Tela --> Resp : exibe mensagem de erro
+else peça encontrada
+  Svc -> Peca : possuiSaldo(quantidade)
+  Peca --> Svc : resultado
+
+  alt saldo insuficiente
+    Svc --> Ctrl : erro "Saldo insuficiente"
+    Ctrl --> Tela : erro
+    Tela --> Resp : exibe mensagem de erro
+  else saldo suficiente
+    Svc -> Peca : retirar(quantidade)
+    Svc -> Peca : atualizarStatus()
+    Svc -> PecaRepo : salvar(peca)
+    create "mov : Movimentacao" as Mov
+    Svc -> Mov : criar(SAIDA, quantidade, usuarioId, obs)
+    Svc -> MovRepo : salvar(mov)
+    Svc -> Peca : estaAbaixoDoMinimo()
+    Peca --> Svc : abaixoDoMinimo
+    Svc --> Ctrl : movimentacao + alerta de estoque baixo (se houver)
+    Ctrl --> Tela : movimentacao
+    Tela --> Resp : exibe confirmação e alerta (se houver)
+  end
+end
+@enduml

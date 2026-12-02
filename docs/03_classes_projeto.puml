@@ -1,0 +1,133 @@
+@startuml
+title Diagrama de Classes de Projeto - Sistema de Estoque de Peças
+skinparam classAttributeIconSize 0
+
+enum PerfilUsuario {
+  MECANICO
+  RESPONSAVEL_ESTOQUE
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+}
+
+enum StatusPeca {
+  SEM_ESTOQUE
+  ESTOQUE_BAIXO
+  DISPONIVEL
+  INATIVA
+}
+
+class Usuario {
+  -id : int
+  -nome : String
+  -login : String
+  -senhaHash : String
+  -perfil : PerfilUsuario
+  +autenticar(login : String, senha : String) : boolean
+  +getPerfil() : PerfilUsuario
+}
+
+class Categoria {
+  -id : int
+  -nome : String
+  +getNome() : String
+}
+
+class Peca {
+  -id : int
+  -codigo : String
+  -nome : String
+  -unidadeMedida : String
+  -quantidadeAtual : double
+  -estoqueMinimo : double
+  -status : StatusPeca
+  +possuiSaldo(quantidade : double) : boolean
+  +adicionar(quantidade : double) : void
+  +retirar(quantidade : double) : void
+  +estaAbaixoDoMinimo() : boolean
+  +atualizarStatus() : void
+  +desativar() : void
+  +reativar() : void
+}
+
+class PecaDTO {
+  -codigo : String
+  -nome : String
+  -unidadeMedida : String
+  -estoqueMinimo : double
+  -categoriaId : int
+}
+
+class Movimentacao {
+  -id : int
+  -tipo : TipoMovimentacao
+  -quantidade : double
+  -dataHora : LocalDateTime
+  -observacao : String
+  +getTipo() : TipoMovimentacao
+  +getQuantidade() : double
+}
+
+class PecaController {
+  +cadastrar(dados : PecaDTO) : Peca
+  +atualizar(id : int, dados : PecaDTO) : Peca
+  +desativar(id : int) : void
+  +buscarPorNome(nome : String) : List<Peca>
+  +consultarSaldo(id : int) : double
+}
+
+class MovimentacaoController {
+  +registrarEntrada(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
+  +registrarSaida(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
+  +consultarHistorico(pecaId : int) : List<Movimentacao>
+}
+
+class PecaService {
+  +cadastrar(dados : PecaDTO) : Peca
+  +atualizar(id : int, dados : PecaDTO) : Peca
+  +desativar(id : int) : void
+  +buscarPorNome(nome : String) : List<Peca>
+  +consultarSaldo(id : int) : double
+}
+
+class MovimentacaoService {
+  +registrarEntrada(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
+  +registrarSaida(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
+  +consultarHistorico(pecaId : int) : List<Movimentacao>
+}
+
+interface PecaRepository {
+  +salvar(peca : Peca) : void
+  +buscarPorId(id : int) : Peca
+  +buscarPorNome(nome : String) : List<Peca>
+}
+
+interface MovimentacaoRepository {
+  +salvar(mov : Movimentacao) : void
+  +listarPorPeca(pecaId : int) : List<Movimentacao>
+}
+
+interface UsuarioRepository {
+  +buscarPorId(id : int) : Usuario
+  +buscarPorLogin(login : String) : Usuario
+}
+
+Usuario --> PerfilUsuario
+Peca --> StatusPeca
+Movimentacao --> TipoMovimentacao
+
+Categoria "1" o-- "0..*" Peca
+Peca "1" *-- "0..*" Movimentacao
+Usuario "1" --> "0..*" Movimentacao : registra
+
+PecaController ..> PecaService
+PecaController ..> PecaDTO
+MovimentacaoController ..> MovimentacaoService
+
+PecaService ..> PecaRepository
+MovimentacaoService ..> PecaRepository
+MovimentacaoService ..> MovimentacaoRepository
+MovimentacaoService ..> UsuarioRepository
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title Diagrama de Classes de Análise - Sistema de Estoque de Peças
+skinparam classAttributeIconSize 0
+
+class Usuario {
+  nome
+  login
+  senha
+}
+
+class Mecanico
+class ResponsavelEstoque
+
+class Categoria {
+  nome
+}
+
+class Peca {
+  codigo
+  nome
+  unidadeMedida
+  quantidadeAtual
+  estoqueMinimo
+  status
+}
+
+class Movimentacao {
+  tipo
+  quantidade
+  dataHora
+  observacao
+}
+
+Usuario <|-- Mecanico
+Usuario <|-- ResponsavelEstoque
+
+Categoria "1" -- "0..*" Peca : classifica
+Peca "1" -- "0..*" Movimentacao : possui
+ResponsavelEstoque "1" -- "0..*" Movimentacao : registra
+Mecanico "0..*" ..> "0..*" Peca : consulta
+@enduml
