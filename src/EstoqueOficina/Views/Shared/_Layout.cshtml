@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,13 +20,30 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" href="#">Consultar peças</a></li>
+                            @if (User.IsInRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" href="#">Peças</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" href="#">Entradas</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" href="#">Saídas</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" href="#">Histórico</a></li>
+                            }
+                        }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        var perfil = User.FindFirst("Perfil")?.Value == PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()
+                            ? "Responsável pelo Estoque"
+                            : "Mecânico";
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="text-dark">@User.Identity.Name (@perfil)</span>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+                            </form>
+                        </div>
+                    }
                 </div>
             </div>
         </nav>
@@ -39,7 +56,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - EstoqueOficina - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - EstoqueOficina - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

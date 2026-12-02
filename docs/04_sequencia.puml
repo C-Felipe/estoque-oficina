@@ -1,7 +1,7 @@
 @startuml
 title Diagrama de Sequência - Registrar Saída de Peça
 
-actor "Responsável pelo Estoque" as Resp
+actor "Estoquista" as Resp
 boundary "TelaSaida" as Tela
 control "MovimentacaoController" as Ctrl
 participant "MovimentacaoService" as Svc

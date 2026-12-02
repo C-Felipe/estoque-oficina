@@ -1,4 +1,10 @@
 using EstoqueOficina.Data;
+using EstoqueOficina.Models;
+using EstoqueOficina.Repositories;
+using EstoqueOficina.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +13,28 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<AutenticacaoService>();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AcessoNegado";
+    });
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+    options.AddPolicy("SomenteResponsavel", policy =>
+        policy.RequireRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()));
+    options.AddPolicy("QualquerPerfil", policy =>
+        policy.RequireRole(
+            PerfilUsuario.MECANICO.ToString(),
+            PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()));
+});
 
 var app = builder.Build();
 
@@ -23,6 +51,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
