@@ -10,13 +10,16 @@ public class PecaRepository(AppDbContext dbContext) : IPecaRepository
 {
     public void Salvar(Peca peca)
     {
-        if (peca.Id == 0)
+        if (dbContext.Entry(peca).State == EntityState.Detached)
         {
-            dbContext.Pecas.Add(peca);
-        }
-        else
-        {
-            dbContext.Pecas.Update(peca);
+            if (peca.Id == 0)
+            {
+                dbContext.Pecas.Add(peca);
+            }
+            else
+            {
+                dbContext.Pecas.Update(peca);
+            }
         }
 
         dbContext.SaveChanges();
@@ -26,6 +29,17 @@ public class PecaRepository(AppDbContext dbContext) : IPecaRepository
         dbContext.Pecas
             .Include(peca => peca.Categoria)
             .SingleOrDefault(peca => peca.Id == id);
+
+    public List<Peca> ListarTodas() =>
+        dbContext.Pecas
+            .AsNoTracking()
+            .Include(peca => peca.Categoria)
+            .ToList()
+            .OrderBy(peca => peca.Nome, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    public bool CodigoExiste(string codigo) =>
+        dbContext.Pecas.Any(peca => peca.Codigo == codigo);
 
     public List<Peca> BuscarPorNome(string nome)
     {

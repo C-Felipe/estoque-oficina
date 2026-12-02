@@ -12,6 +12,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Categoria>()
+            .HasIndex(categoria => categoria.Nome)
+            .IsUnique();
+
         modelBuilder.Entity<Peca>(entity =>
         {
             entity.HasIndex(peca => peca.Codigo).IsUnique();

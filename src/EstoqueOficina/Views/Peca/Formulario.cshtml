@@ -1,0 +1,53 @@
+@model EstoqueOficina.Models.PecaDTO
+@{
+    var modoEdicao = ViewData["ModoEdicao"] as bool? == true;
+    var acao = modoEdicao ? "Atualizar" : "Cadastrar";
+    ViewData["Title"] = modoEdicao ? "Editar peça" : "Cadastrar peça";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+
+<form asp-action="@acao" asp-route-id="@Context.Request.RouteValues["id"]" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Codigo" class="form-label">Código</label>
+            @if (modoEdicao)
+            {
+                <input asp-for="Codigo" class="form-control" readonly />
+                <div class="form-text">O código não pode ser alterado.</div>
+            }
+            else
+            {
+                <input asp-for="Codigo" class="form-control" />
+            }
+            <span asp-validation-for="Codigo" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Nome" class="form-label">Nome</label>
+            <input asp-for="Nome" class="form-control" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="UnidadeMedida" class="form-label">Unidade de medida</label>
+            <input asp-for="UnidadeMedida" class="form-control" placeholder="Ex.: un, L, kg" />
+            <span asp-validation-for="UnidadeMedida" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="EstoqueMinimo" class="form-label">Estoque mínimo</label>
+            <input asp-for="EstoqueMinimo" class="form-control" type="number" min="0" step="0.001" />
+            <span asp-validation-for="EstoqueMinimo" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CategoriaId" class="form-label">Categoria</label>
+            <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
+                <option value="">Selecione uma categoria</option>
+            </select>
+            <span asp-validation-for="CategoriaId" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
