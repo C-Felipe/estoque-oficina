@@ -9,9 +9,19 @@ namespace EstoqueOficina.Controllers;
 
 [Authorize(Policy = "SomenteResponsavel")]
 public class MovimentacaoController(
-    MovimentacaoService movimentacaoService) : Controller
+    MovimentacaoService movimentacaoService,
+    PecaService pecaService) : Controller
 {
     private static readonly CultureInfo CulturaPtBr = CultureInfo.GetCultureInfo("pt-BR");
+
+    [HttpGet]
+    public IActionResult Historico(int? pecaId) =>
+        View(new HistoricoMovimentacoesViewModel
+        {
+            PecaId = pecaId,
+            Pecas = pecaService.ListarTodas(),
+            Movimentacoes = movimentacaoService.ConsultarHistorico(pecaId)
+        });
 
     [HttpGet]
     public IActionResult Entrada() => View("Entrada", CriarModelo());

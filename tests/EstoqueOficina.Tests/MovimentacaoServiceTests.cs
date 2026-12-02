@@ -2,6 +2,7 @@ using EstoqueOficina.Data;
 using EstoqueOficina.Models;
 using EstoqueOficina.Repositories;
 using EstoqueOficina.Services;
+using System.Reflection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -156,6 +157,87 @@ public class MovimentacaoServiceTests
         Assert.Empty(new MovimentacaoRepository(banco.DbContext).ListarPorPeca(peca.Id));
     }
 
+    [Fact]
+    public void ConsultarHistorico_SemFiltro_RetornaTodasDaMaisRecenteParaMaisAntiga()
+    {
+        using var banco = CriarBanco();
+        var primeiraPeca = CriarPeca(banco.DbContext, 0m, 1m);
+        var segundaPeca = CriarPeca(banco.DbContext, 0m, 1m);
+        var datas = new[]
+        {
+            new DateTime(2026, 12, 1, 8, 0, 0),
+            new DateTime(2026, 12, 1, 10, 0, 0),
+            new DateTime(2026, 12, 1, 9, 0, 0)
+        };
+        CriarMovimentacao(banco.DbContext, primeiraPeca, banco.UsuarioId, datas[0]);
+        CriarMovimentacao(banco.DbContext, segundaPeca, banco.UsuarioId, datas[1]);
+        CriarMovimentacao(banco.DbContext, primeiraPeca, banco.UsuarioId, datas[2]);
+
+        var historico = CriarServico(banco.DbContext).ConsultarHistorico();
+
+        Assert.Equal(datas.OrderByDescending(data => data), historico.Select(movimentacao => movimentacao.DataHora));
+        Assert.All(historico, movimentacao =>
+        {
+            Assert.NotNull(movimentacao.Peca);
+            Assert.NotNull(movimentacao.Usuario);
+        });
+    }
+
+    [Fact]
+    public void ConsultarHistorico_ComFiltro_RetornaSomenteMovimentacoesDaPeca()
+    {
+        using var banco = CriarBanco();
+        var pecaSelecionada = CriarPeca(banco.DbContext, 0m, 1m);
+        var outraPeca = CriarPeca(banco.DbContext, 0m, 1m);
+        CriarMovimentacao(banco.DbContext, pecaSelecionada, banco.UsuarioId, new DateTime(2026, 12, 1, 8, 0, 0));
+        CriarMovimentacao(banco.DbContext, outraPeca, banco.UsuarioId, new DateTime(2026, 12, 1, 9, 0, 0));
+        CriarMovimentacao(banco.DbContext, pecaSelecionada, banco.UsuarioId, new DateTime(2026, 12, 1, 10, 0, 0));
+
+        var historico = CriarServico(banco.DbContext).ConsultarHistorico(pecaSelecionada.Id);
+
+        Assert.Equal(2, historico.Count);
+        Assert.All(historico, movimentacao => Assert.Equal(pecaSelecionada.Id, movimentacao.PecaId));
+        Assert.True(historico[0].DataHora > historico[1].DataHora);
+    }
+
+    [Fact]
+    public void ConsultarHistorico_PecaInativa_MantemMovimentacoesAcessiveis()
+    {
+        using var banco = CriarBanco();
+        var peca = CriarPeca(banco.DbContext, 0m, 1m);
+        var servico = CriarServico(banco.DbContext);
+        servico.RegistrarEntrada(peca.Id, 1m, banco.UsuarioId, "Entrada inicial");
+        servico.RegistrarSaida(peca.Id, 1m, banco.UsuarioId, "Saída final");
+        peca.Desativar();
+        new PecaRepository(banco.DbContext).Salvar(peca);
+
+        var historico = servico.ConsultarHistorico(peca.Id);
+
+        Assert.Equal(2, historico.Count);
+        Assert.All(historico, movimentacao => Assert.Equal(peca.Id, movimentacao.PecaId));
+    }
+
+    [Fact]
+    public void MovimentacaoRepositoryEServico_NaoExibemOperacoesDeEdicaoNemRemocao()
+    {
+        var metodosDeEscritaProibidos = new HashSet<string>(
+            ["Editar", "Atualizar", "Excluir", "Remover", "Delete", "Remove"],
+            StringComparer.OrdinalIgnoreCase);
+        var tipos = new[]
+        {
+            typeof(IMovimentacaoRepository),
+            typeof(MovimentacaoRepository),
+            typeof(MovimentacaoService)
+        };
+
+        foreach (var tipo in tipos)
+        {
+            Assert.DoesNotContain(
+                tipo.GetMethods(BindingFlags.Instance | BindingFlags.Public),
+                metodo => metodosDeEscritaProibidos.Contains(metodo.Name));
+        }
+    }
+
     private static MovimentacaoService CriarServico(AppDbContext dbContext) =>
         new(
             new PecaRepository(dbContext),
@@ -165,11 +247,11 @@ public class MovimentacaoServiceTests
 
     private static Peca CriarPeca(AppDbContext dbContext, decimal saldo, decimal estoqueMinimo)
     {
-        var categoria = new Categoria("Geral");
+        var categoria = new Categoria($"Geral {Guid.NewGuid()}");
         dbContext.Categorias.Add(categoria);
         dbContext.SaveChanges();
 
-        var peca = new Peca("PEC-001", "Peça de teste", "un", estoqueMinimo, categoria.Id);
+        var peca = new Peca($"PEC-{Guid.NewGuid():N}", "Peça de teste", "un", estoqueMinimo, categoria.Id);
         if (saldo > 0)
         {
             peca.Adicionar(saldo);
@@ -177,6 +259,23 @@ public class MovimentacaoServiceTests
 
         new PecaRepository(dbContext).Salvar(peca);
         return peca;
+    }
+
+    private static void CriarMovimentacao(
+        AppDbContext dbContext,
+        Peca peca,
+        int usuarioId,
+        DateTime dataHora)
+    {
+        var usuario = dbContext.Usuarios.Find(usuarioId)!;
+        dbContext.Movimentacoes.Add(new Movimentacao(
+            TipoMovimentacao.ENTRADA,
+            1m,
+            dataHora,
+            null,
+            peca,
+            usuario));
+        dbContext.SaveChanges();
     }
 
     private static BancoDeTeste CriarBanco()

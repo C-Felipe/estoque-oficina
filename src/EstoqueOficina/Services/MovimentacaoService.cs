@@ -12,6 +12,11 @@ public class MovimentacaoService(
     public List<Peca> ListarPecasDisponiveis() =>
         pecaRepository.BuscarPorNome(string.Empty);
 
+    public List<Movimentacao> ConsultarHistorico(int? pecaId = null) =>
+        pecaId.HasValue
+            ? movimentacaoRepository.ListarPorPeca(pecaId.Value)
+            : movimentacaoRepository.ListarTodas();
+
     public ResultadoMovimentacao RegistrarEntrada(int pecaId, decimal quantidade, int usuarioId, string? observacao) =>
         transacaoRepository.Executar(() =>
         {
