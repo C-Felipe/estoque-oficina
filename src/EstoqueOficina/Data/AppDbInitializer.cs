@@ -1,0 +1,89 @@
+using EstoqueOficina.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace EstoqueOficina.Data;
+
+public static class AppDbInitializer
+{
+    public static async Task InitializeAsync(IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await dbContext.Database.MigrateAsync();
+
+        var passwordHasher = new PasswordHasher<Usuario>();
+        var mecanico = await dbContext.Usuarios.SingleOrDefaultAsync(usuario => usuario.Login == "mecanico");
+        if (mecanico is null)
+        {
+            var usuario = new Usuario("Mecânico de Demonstração", "mecanico", string.Empty, PerfilUsuario.MECANICO);
+            mecanico = new Usuario(usuario.Nome, usuario.Login, passwordHasher.HashPassword(usuario, "Mecanico123!"), usuario.Perfil);
+            dbContext.Usuarios.Add(mecanico);
+        }
+
+        var responsavel = await dbContext.Usuarios.SingleOrDefaultAsync(usuario => usuario.Login == "estoque");
+        if (responsavel is null)
+        {
+            var usuario = new Usuario("Responsável de Demonstração", "estoque", string.Empty, PerfilUsuario.RESPONSAVEL_ESTOQUE);
+            responsavel = new Usuario(usuario.Nome, usuario.Login, passwordHasher.HashPassword(usuario, "Estoque123!"), usuario.Perfil);
+            dbContext.Usuarios.Add(responsavel);
+        }
+
+        await dbContext.SaveChangesAsync();
+
+        var nomesCategorias = new[] { "Lubrificantes", "Filtros", "Fixação", "Fluidos" };
+        foreach (var nome in nomesCategorias)
+        {
+            if (!await dbContext.Categorias.AnyAsync(categoria => categoria.Nome == nome))
+            {
+                dbContext.Categorias.Add(new Categoria(nome));
+            }
+        }
+
+        await dbContext.SaveChangesAsync();
+
+        var categorias = await dbContext.Categorias.ToDictionaryAsync(categoria => categoria.Nome);
+        var dadosPecas = new[]
+        {
+            new PecaSeed("AGUA-001", "Água destilada", "L", 2m, 10m, "Fluidos"),
+            new PecaSeed("OLEO-001", "Óleo de motor 5W30", "L", 5m, 20m, "Lubrificantes"),
+            new PecaSeed("OLEO-002", "Fluido de freio DOT 4", "L", 2m, 6m, "Fluidos"),
+            new PecaSeed("LUB-001", "Graxa multiuso", "kg", 1m, 4.5m, "Lubrificantes"),
+            new PecaSeed("FILT-001", "Filtro de óleo", "un", 4m, 12m, "Filtros"),
+            new PecaSeed("FILT-002", "Filtro de ar", "un", 3m, 8m, "Filtros"),
+            new PecaSeed("FILT-003", "Filtro de combustível", "un", 3m, 1m, "Filtros"),
+            new PecaSeed("FIXA-001", "Parafuso M8", "un", 10m, 50m, "Fixação"),
+            new PecaSeed("FIXA-002", "Porca M8", "un", 10m, 30m, "Fixação"),
+            new PecaSeed("FIXA-003", "Arruela M8", "un", 10m, 2m, "Fixação")
+        };
+
+        foreach (var dado in dadosPecas)
+        {
+            if (await dbContext.Pecas.AnyAsync(peca => peca.Codigo == dado.Codigo))
+            {
+                continue;
+            }
+
+            var peca = new Peca(dado.Codigo, dado.Nome, dado.UnidadeMedida, dado.EstoqueMinimo, categorias[dado.Categoria].Id);
+            peca.Adicionar(dado.SaldoInicial);
+            dbContext.Pecas.Add(peca);
+            dbContext.Movimentacoes.Add(new Movimentacao(
+                TipoMovimentacao.ENTRADA,
+                dado.SaldoInicial,
+                DateTime.UtcNow,
+                "Saldo inicial de demonstração",
+                peca,
+                responsavel));
+        }
+
+        await dbContext.SaveChangesAsync();
+    }
+
+    private sealed record PecaSeed(
+        string Codigo,
+        string Nome,
+        string UnidadeMedida,
+        decimal EstoqueMinimo,
+        decimal SaldoInicial,
+        string Categoria);
+}
