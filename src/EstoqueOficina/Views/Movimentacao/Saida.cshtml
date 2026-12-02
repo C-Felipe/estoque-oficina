@@ -1,0 +1,17 @@
+@model EstoqueOficina.Models.MovimentacaoFormularioViewModel
+@{
+    ViewData["Title"] = "Registrar saída";
+}
+
+<h1 class="mb-4">Registrar saída</h1>
+
+@if (!string.IsNullOrEmpty(Model.MensagemSucesso))
+{
+    <div class="alert alert-success" role="status">@Model.MensagemSucesso</div>
+}
+@if (Model.AlertaEstoqueBaixo)
+{
+    <div class="alert alert-warning" role="alert">Atenção: o saldo está no mínimo ou abaixo dele.</div>
+}
+
+<partial name="_Formulario" model="Model" />

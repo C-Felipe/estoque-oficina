@@ -1,0 +1,54 @@
+@model EstoqueOficina.Models.MovimentacaoFormularioViewModel
+@{
+    var acao = ViewData["Title"]?.ToString() == "Registrar entrada" ? "Entrada" : "Saida";
+}
+
+<form asp-controller="Movimentacao" asp-action="@acao" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="PecaId" class="form-label">Peça</label>
+            <select asp-for="PecaId" class="form-select" required>
+                <option value="0">Selecione uma peça</option>
+                @foreach (var peca in Model.Pecas)
+                {
+                    <option value="@peca.Id"
+                            data-saldo="@peca.QuantidadeAtual.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)"
+                            data-unidade="@peca.UnidadeMedida">
+                        @peca.Codigo - @peca.Nome
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="PecaId" class="text-danger"></span>
+            <div id="saldo-atual" class="form-text" aria-live="polite"></div>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Quantidade" class="form-label">Quantidade</label>
+            <input asp-for="Quantidade" class="form-control" type="text" inputmode="decimal" placeholder="Ex.: 2,5" required />
+            <span asp-validation-for="Quantidade" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Observacao" class="form-label">Observação (opcional)</label>
+            <textarea asp-for="Observacao" class="form-control" rows="3"></textarea>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Registrar</button>
+        <a asp-controller="Peca" asp-action="Consultar" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+<script>
+    const seletorPeca = document.getElementById("PecaId");
+    const saldoAtual = document.getElementById("saldo-atual");
+
+    function atualizarSaldoAtual() {
+        const opcao = seletorPeca.options[seletorPeca.selectedIndex];
+        saldoAtual.textContent = opcao.dataset.unidade
+            ? `Saldo atual: ${opcao.dataset.saldo} ${opcao.dataset.unidade}`
+            : "";
+    }
+
+    seletorPeca.addEventListener("change", atualizarSaldoAtual);
+    atualizarSaldoAtual();
+</script>

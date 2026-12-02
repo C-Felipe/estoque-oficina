@@ -33,11 +33,13 @@ public class Peca
     {
         ValidarPecaAtiva();
 
+        // RN02
         if (quantidade <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(quantidade), "A quantidade de entrada deve ser maior que zero.");
         }
 
+        // RN03
         QuantidadeAtual += quantidade;
         AtualizarStatus();
     }
@@ -57,11 +59,13 @@ public class Peca
             throw new InvalidOperationException("Saldo insuficiente");
         }
 
+        // RN03
         QuantidadeAtual -= quantidade;
         AtualizarStatus();
     }
 
-    public bool EstaAbaixoDoMinimo() => QuantidadeAtual > 0 && QuantidadeAtual <= EstoqueMinimo;
+    // RN05: saldo zero também está no mínimo; o status Sem Estoque é preservado em AtualizarStatus.
+    public bool EstaAbaixoDoMinimo() => QuantidadeAtual <= EstoqueMinimo;
 
     public void AtualizarStatus()
     {
@@ -70,6 +74,7 @@ public class Peca
             return;
         }
 
+        // RN10
         Status = QuantidadeAtual == 0
             ? StatusPeca.SEM_ESTOQUE
             : EstaAbaixoDoMinimo()
