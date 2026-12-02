@@ -22,7 +22,9 @@
                     <ul class="navbar-nav flex-grow-1">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link text-dark" href="#">Consultar peças</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Peca" asp-action="Consultar">Consultar peças</a>
+                            </li>
                             @if (User.IsInRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" href="#">Peças</a></li>

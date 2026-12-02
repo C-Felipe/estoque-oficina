@@ -1,0 +1,67 @@
+@model EstoqueOficina.Models.ConsultaPecasViewModel
+@{
+    ViewData["Title"] = "Consultar peças";
+}
+
+<h1 class="mb-4">Consultar peças</h1>
+
+<form asp-controller="Peca" asp-action="Consultar" method="get" class="mb-4">
+    <label for="busca" class="visually-hidden">Buscar por nome ou código</label>
+    <div class="input-group input-group-lg">
+        <input id="busca"
+               name="busca"
+               value="@Model.Busca"
+               type="search"
+               class="form-control"
+               placeholder="Digite o nome ou código da peça"
+               autocomplete="off"
+               autofocus />
+        <button class="btn btn-primary px-4" type="submit">Buscar</button>
+    </div>
+</form>
+
+@if (Model.Pecas.Count == 0)
+{
+    <p class="alert alert-info" role="status">Nenhuma peça encontrada</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Saldo</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var peca in Model.Pecas)
+                {
+                    <tr>
+                        <td>@peca.Codigo</td>
+                        <td>@peca.Nome</td>
+                        <td>@peca.Categoria.Nome</td>
+                        <td>@peca.QuantidadeAtual.ToString("0.###") @peca.UnidadeMedida</td>
+                        <td>
+                            @switch (peca.Status)
+                            {
+                                case EstoqueOficina.Models.StatusPeca.DISPONIVEL:
+                                    <span class="badge bg-success">Disponível</span>
+                                    break;
+                                case EstoqueOficina.Models.StatusPeca.ESTOQUE_BAIXO:
+                                    <span class="badge bg-warning text-dark">Estoque Baixo</span>
+                                    break;
+                                case EstoqueOficina.Models.StatusPeca.SEM_ESTOQUE:
+                                    <span class="badge bg-danger">Sem Estoque</span>
+                                    break;
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
