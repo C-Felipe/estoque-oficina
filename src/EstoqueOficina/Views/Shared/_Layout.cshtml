@@ -1,77 +1,96 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var paginaLogin = ViewContext.RouteData.Values["controller"]?.ToString() == "Account"
+        && ViewContext.RouteData.Values["action"]?.ToString() == "Login";
+}
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - EstoqueOficina</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Estoque da Oficina</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EstoqueOficina.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EstoqueOficina</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
+<body class="@(paginaLogin ? "pagina-login" : "")">
+    @if (autenticado && !paginaLogin)
+    {
+        var perfilResponsavel = User.IsInRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString());
+        var perfil = perfilResponsavel ? "Responsável pelo Estoque" : "Mecânico";
+        <header class="site-header">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <div class="container">
+                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                        <svg viewBox="0 0 24 24" role="img" aria-label="Peça mecânica">
+                            <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z" />
+                            <circle cx="18.5" cy="5.5" r="2.5" />
+                        </svg>
+                        <span>Estoque da Oficina</span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir ou fechar menu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div class="collapse navbar-collapse" id="menuPrincipal">
+                        <ul class="navbar-nav me-auto">
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Peca" asp-action="Consultar">Consultar peças</a>
+                                <a class="nav-link" asp-controller="Peca" asp-action="Consultar">Consultar peças</a>
                             </li>
-                            @if (User.IsInRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()))
+                            @if (perfilResponsavel)
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Peca" asp-action="Index">Peças</a>
+                                    <a class="nav-link" asp-controller="Peca" asp-action="Index">Peças</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Categorias" asp-action="Index">Categorias</a>
+                                    <a class="nav-link" asp-controller="Categorias" asp-action="Index">Categorias</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Movimentacao" asp-action="Entrada">Entradas</a>
+                                    <a class="nav-link" asp-controller="Movimentacao" asp-action="Entrada">Entradas</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Movimentacao" asp-action="Saida">Saídas</a>
+                                    <a class="nav-link" asp-controller="Movimentacao" asp-action="Saida">Saídas</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Movimentacao" asp-action="Historico">Histórico</a>
+                                    <a class="nav-link" asp-controller="Movimentacao" asp-action="Historico">Histórico</a>
                                 </li>
                             }
-                        }
-                    </ul>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        var perfil = User.FindFirst("Perfil")?.Value == PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString()
-                            ? "Responsável pelo Estoque"
-                            : "Mecânico";
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="text-dark">@User.Identity.Name (@perfil)</span>
+                        </ul>
+                        <div class="navbar-account">
+                            <div class="account-identification">
+                                <span class="account-name">@User.Identity?.Name</span>
+                                <span class="profile-badge">@perfil</span>
+                            </div>
                             <form asp-controller="Account" asp-action="Logout" method="post">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+                                <button type="submit" class="btn btn-outline-light btn-touch">Sair</button>
                             </form>
                         </div>
-                    }
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+            </nav>
+        </header>
+    }
+
+    <div class="container page-container flex-grow-1 @(paginaLogin ? "login-container" : "")">
+        <main id="conteudo" role="main" class="@(paginaLogin ? "login-main" : "py-4")">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EstoqueOficina - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
-        </div>
-    </footer>
+    @if (!paginaLogin)
+    {
+        <footer class="site-footer">
+            <div class="container">
+                Estoque da Oficina <span aria-hidden="true">·</span> Controle simples do estoque de peças
+                <span aria-hidden="true">·</span>
+                <a asp-controller="Home" asp-action="Privacy">Privacidade</a>
+            </div>
+        </footer>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

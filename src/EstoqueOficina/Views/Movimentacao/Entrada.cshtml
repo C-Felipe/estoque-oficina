@@ -3,15 +3,24 @@
     ViewData["Title"] = "Registrar entrada";
 }
 
-<h1 class="mb-4">Registrar entrada</h1>
+<header class="page-heading">
+    <span class="eyebrow">Movimentação de estoque</span>
+    <h1>Registrar entrada</h1>
+</header>
 
 @if (!string.IsNullOrEmpty(Model.MensagemSucesso))
 {
-    <div class="alert alert-success" role="status">@Model.MensagemSucesso</div>
+    <div class="alert alert-success app-alert" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+        <span>@Model.MensagemSucesso</span>
+    </div>
 }
 @if (Model.AlertaEstoqueBaixo)
 {
-    <div class="alert alert-warning" role="alert">Atenção: o saldo está no mínimo ou abaixo dele.</div>
+    <div class="alert alert-warning app-alert" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z" /><path d="M12 9v5m0 3h.01" /></svg>
+        <span>Atenção: o saldo está no mínimo ou abaixo dele.</span>
+    </div>
 }
 
 <partial name="_Formulario" model="Model" />

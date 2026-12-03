@@ -5,31 +5,44 @@
     var valorTotalEstoque = Model.Sum(peca => peca.QuantidadeAtual * peca.PrecoUnitario);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="mb-0">Peças</h1>
-    <div class="d-flex gap-2">
-        <a asp-controller="Categorias" asp-action="Index" class="btn btn-outline-secondary">Categorias</a>
-        <a asp-action="Cadastrar" class="btn btn-primary">Nova peça</a>
+<header class="page-heading page-heading-actions">
+    <div>
+        <span class="eyebrow">Cadastros</span>
+        <h1>Peças</h1>
     </div>
-</div>
+    <div class="heading-actions">
+        <a asp-controller="Categorias" asp-action="Index" class="btn btn-outline-secondary btn-touch">Categorias</a>
+        <a asp-action="Cadastrar" class="btn btn-accent btn-touch">Nova peça</a>
+    </div>
+</header>
 
 @if (TempData["Mensagem"] is string mensagem)
 {
-    <div class="alert alert-success" role="status">@mensagem</div>
+    <div class="alert alert-success app-alert" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+        <span>@mensagem</span>
+    </div>
 }
 @if (TempData["Erro"] is string erro)
 {
-    <div class="alert alert-danger" role="alert">@erro</div>
+    <div class="alert alert-danger app-alert" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5m0 4h.01" /></svg>
+        <span>@erro</span>
+    </div>
 }
 
 @if (Model.Count == 0)
 {
-    <p class="alert alert-info">Nenhuma peça cadastrada.</p>
+    <div class="empty-state" role="status">
+        <h2>Nenhuma peça cadastrada</h2>
+        <p>Cadastre uma peça para começar a controlar o estoque.</p>
+        <a asp-action="Cadastrar" class="btn btn-accent btn-touch">Nova peça</a>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+    <div class="table-responsive data-table-wrap">
+        <table class="table table-hover align-middle data-table">
             <thead>
                 <tr>
                     <th scope="col">Código</th>
@@ -47,7 +60,7 @@ else
                 {
                     <tr>
                         <td>@peca.Codigo</td>
-                        <td>@peca.Nome</td>
+                        <td class="fw-semibold">@peca.Nome</td>
                         <td>@peca.Categoria.Nome</td>
                         <td>@peca.QuantidadeAtual.ToString("0.###") @peca.UnidadeMedida</td>
                         <td>@peca.PrecoUnitario.ToString("C2", culturaPtBr)</td>
@@ -55,15 +68,15 @@ else
                         <td>
                             @if (peca.Status == EstoqueOficina.Models.StatusPeca.INATIVA)
                             {
-                                <span class="badge bg-secondary">Inativa</span>
+                                <span class="status-badge status-inactive">Inativa</span>
                             }
                             else
                             {
-                                <span class="badge bg-success">Ativa</span>
+                                <span class="status-badge status-available">Ativa</span>
                             }
                         </td>
                         <td>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="table-actions">
                                 <a asp-action="Editar" asp-route-id="@peca.Id" class="btn btn-sm btn-outline-primary">Editar</a>
                                 @if (peca.Status == EstoqueOficina.Models.StatusPeca.INATIVA)
                                 {

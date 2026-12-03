@@ -56,6 +56,7 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 - **Confiabilidade:** saldo e movimentação são gravados na mesma transação.
 - **Segurança básica:** senhas armazenadas com hash e funções restritas por perfil.
 - **Tipo numérico:** quantidades e preços usam `decimal`; o preço unitário tem duas casas decimais e a interface aceita e apresenta valores em formato pt-BR.
+- **Interface responsiva, utilizável em celular, para consulta rápida de peças pelo mecânico.**
 
 ## 6. Modelo de domínio (resumo)
 

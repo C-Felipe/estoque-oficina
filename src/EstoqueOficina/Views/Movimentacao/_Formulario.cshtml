@@ -3,8 +3,8 @@
     var acao = ViewData["Title"]?.ToString() == "Registrar entrada" ? "Entrada" : "Saida";
 }
 
-<form asp-controller="Movimentacao" asp-action="@acao" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<form asp-controller="Movimentacao" asp-action="@acao" method="post" class="form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation-summary text-danger mb-3" role="alert"></div>
     <div class="row g-3">
         <div class="col-md-8">
             <label asp-for="PecaId" class="form-label">Peça</label>
@@ -20,7 +20,7 @@
                 }
             </select>
             <span asp-validation-for="PecaId" class="text-danger"></span>
-            <div id="saldo-atual" class="form-text" aria-live="polite"></div>
+            <div id="saldo-atual" class="form-text balance-hint" aria-live="polite"></div>
         </div>
         <div class="col-md-4">
             <label asp-for="Quantidade" class="form-label">Quantidade</label>
@@ -44,9 +44,9 @@
             <textarea asp-for="Observacao" class="form-control" rows="3"></textarea>
         </div>
     </div>
-    <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Registrar</button>
-        <a asp-controller="Peca" asp-action="Consultar" class="btn btn-outline-secondary">Cancelar</a>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-touch">Registrar</button>
+        <a asp-controller="Peca" asp-action="Consultar" class="btn btn-outline-secondary btn-touch">Cancelar</a>
     </div>
 </form>
 

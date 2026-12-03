@@ -5,10 +5,13 @@
     ViewData["Title"] = modoEdicao ? "Editar peça" : "Cadastrar peça";
 }
 
-<h1 class="mb-4">@ViewData["Title"]</h1>
+<header class="page-heading">
+    <span class="eyebrow">Cadastro de estoque</span>
+    <h1>@ViewData["Title"]</h1>
+</header>
 
-<form asp-action="@acao" asp-route-id="@Context.Request.RouteValues["id"]" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<form asp-action="@acao" asp-route-id="@Context.Request.RouteValues["id"]" method="post" class="form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation-summary text-danger mb-3" role="alert"></div>
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="Codigo" class="form-label">Código</label>
@@ -56,8 +59,8 @@
             <span asp-validation-for="CategoriaId" class="text-danger"></span>
         </div>
     </div>
-    <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Salvar</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-touch">Salvar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-touch">Cancelar</a>
     </div>
 </form>

@@ -1,8 +1,73 @@
 ﻿@{
     ViewData["Title"] = "Início";
+    var responsavel = User.IsInRole(PerfilUsuario.RESPONSAVEL_ESTOQUE.ToString());
 }
 
-<div class="text-center">
-    <h1 class="display-4">Bem-vindo(a), @User.Identity?.Name!</h1>
-    <p>Você está no sistema de controle de estoque de peças da oficina.</p>
+<section class="welcome-panel mb-4">
+    <span class="eyebrow">Estoque da oficina</span>
+    <h1>Olá, @User.Identity?.Name</h1>
+    <p class="mb-0">Acesse rapidamente as informações e tarefas do seu perfil.</p>
+</section>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 shortcut-grid">
+    <div class="col">
+        <a class="shortcut-card" asp-controller="Peca" asp-action="Consultar">
+            <span class="shortcut-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8" />
+                    <path d="m16 16 5 5M8 10h6" />
+                </svg>
+            </span>
+            <span class="shortcut-copy"><strong>Consultar peças</strong><small>Busque peças e confira o saldo.</small></span>
+            <span class="shortcut-arrow" aria-hidden="true">→</span>
+        </a>
+    </div>
+    @if (responsavel)
+    {
+        <div class="col">
+            <a class="shortcut-card" asp-controller="Peca" asp-action="Index">
+                <span class="shortcut-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4" />
+                    </svg>
+                </span>
+                <span class="shortcut-copy"><strong>Peças</strong><small>Gerencie o cadastro de peças.</small></span>
+                <span class="shortcut-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="col">
+            <a class="shortcut-card" asp-controller="Movimentacao" asp-action="Entrada">
+                <span class="shortcut-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 19V5m-6 6 6-6 6 6M4 20h16" />
+                    </svg>
+                </span>
+                <span class="shortcut-copy"><strong>Entradas</strong><small>Registre peças que chegaram.</small></span>
+                <span class="shortcut-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="col">
+            <a class="shortcut-card" asp-controller="Movimentacao" asp-action="Saida">
+                <span class="shortcut-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14m6-6-6 6-6-6M4 4h16" />
+                    </svg>
+                </span>
+                <span class="shortcut-copy"><strong>Saídas</strong><small>Registre retiradas do estoque.</small></span>
+                <span class="shortcut-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <div class="col">
+            <a class="shortcut-card" asp-controller="Movimentacao" asp-action="Historico">
+                <span class="shortcut-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                </span>
+                <span class="shortcut-copy"><strong>Histórico</strong><small>Consulte as movimentações.</small></span>
+                <span class="shortcut-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    }
 </div>

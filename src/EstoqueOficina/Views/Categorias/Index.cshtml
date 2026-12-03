@@ -3,42 +3,52 @@
     ViewData["Title"] = "Categorias";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Categorias</h1>
-    <a asp-controller="Peca" asp-action="Index" class="btn btn-outline-secondary">Voltar às peças</a>
-</div>
+<header class="page-heading page-heading-actions">
+    <div>
+        <span class="eyebrow">Organização do estoque</span>
+        <h1>Categorias</h1>
+    </div>
+    <a asp-controller="Peca" asp-action="Index" class="btn btn-outline-secondary btn-touch">Voltar às peças</a>
+</header>
 
 @if (TempData["Mensagem"] is string mensagem)
 {
-    <div class="alert alert-success" role="status">@mensagem</div>
+    <div class="alert alert-success app-alert" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+        <span>@mensagem</span>
+    </div>
 }
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <h2 class="h4">Nova categoria</h2>
-        <form asp-action="Cadastrar" method="post">
+        <section class="form-panel h-100">
+            <h2 class="h4">Nova categoria</h2>
+            <form asp-action="Cadastrar" method="post">
             <div class="mb-3">
                 <label asp-for="Nome" class="form-label">Nome</label>
                 <input asp-for="Nome" class="form-control" />
                 <span asp-validation-for="Nome" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Cadastrar categoria</button>
-        </form>
+                <button type="submit" class="btn btn-accent btn-touch">Cadastrar categoria</button>
+            </form>
+        </section>
     </div>
     <div class="col-lg-7">
-        <h2 class="h4">Categorias cadastradas</h2>
+        <section class="form-panel h-100">
+            <h2 class="h4">Categorias cadastradas</h2>
         @if (Model.Categorias.Count == 0)
         {
-            <p class="text-muted">Nenhuma categoria cadastrada.</p>
+            <p class="empty-inline">Nenhuma categoria cadastrada.</p>
         }
         else
         {
-            <ul class="list-group">
+            <ul class="category-list">
                 @foreach (var categoria in Model.Categorias)
                 {
-                    <li class="list-group-item">@categoria.Nome</li>
+                    <li>@categoria.Nome</li>
                 }
             </ul>
         }
+        </section>
     </div>
 </div>

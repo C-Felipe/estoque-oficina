@@ -3,22 +3,69 @@
     ViewData["Title"] = "Entrar";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-5 col-lg-4">
-        <h1 class="mb-4">Entrar no Estoque da Oficina</h1>
-        <form asp-action="Login" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Login" class="form-label">Usuário</label>
-                <input asp-for="Login" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Login" class="text-danger"></span>
+<div class="login-shell">
+    <aside class="login-aside">
+        <a class="login-brand" asp-controller="Home" asp-action="Index" aria-label="Estoque da Oficina">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z" />
+                <circle cx="18.5" cy="5.5" r="2.5" />
+            </svg>
+            <span>Estoque da Oficina</span>
+        </a>
+        <div class="login-message">
+            <span class="eyebrow">Organização para o dia a dia</span>
+            <p>Consulte e controle as peças da oficina</p>
+        </div>
+        <div class="login-decoration" aria-hidden="true"></div>
+    </aside>
+
+    <section class="login-card" aria-labelledby="login-titulo">
+        <div class="login-card-heading">
+            <span class="eyebrow">Acesso ao sistema</span>
+            <h1 id="login-titulo">Entrar</h1>
+            <p>Use seu usuário e sua senha para continuar.</p>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="alert alert-danger login-error" role="alert" aria-live="assertive">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5m0 4h.01" />
+                </svg>
             </div>
-            <div class="mb-3">
-                <label asp-for="Senha" class="form-label">Senha</label>
-                <input asp-for="Senha" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="Senha" class="text-danger"></span>
+        }
+
+        <form asp-action="Login" method="post" class="login-form">
+            <div class="form-floating">
+                <input asp-for="Login" class="form-control" placeholder="Usuário" autocomplete="username" autocapitalize="none" autofocus />
+                <label asp-for="Login">Usuário</label>
+                <span asp-validation-for="Login" class="field-error"></span>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+            <div class="form-floating password-field">
+                <input asp-for="Senha" class="form-control" placeholder="Senha" autocomplete="current-password" />
+                <label asp-for="Senha">Senha</label>
+                <button type="button" id="alternarSenha" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false">
+                    <span>Mostrar</span>
+                </button>
+                <span asp-validation-for="Senha" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-login w-100">Entrar</button>
         </form>
-    </div>
+    </section>
 </div>
+
+@section Scripts {
+    <script>
+        const campoSenha = document.getElementById("Senha");
+        const botaoSenha = document.getElementById("alternarSenha");
+
+        botaoSenha.addEventListener("click", () => {
+            const mostrar = campoSenha.type === "password";
+            campoSenha.type = mostrar ? "text" : "password";
+            botaoSenha.querySelector("span").textContent = mostrar ? "Ocultar" : "Mostrar";
+            botaoSenha.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+            botaoSenha.setAttribute("aria-pressed", mostrar.toString());
+        });
+    </script>
+}

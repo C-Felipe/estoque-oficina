@@ -2,33 +2,89 @@
 @{
     ViewData["Title"] = "Consultar peças";
     var culturaPtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+
+    string ClasseStatus(EstoqueOficina.Models.StatusPeca status) => status switch
+    {
+        EstoqueOficina.Models.StatusPeca.DISPONIVEL => "status-available",
+        EstoqueOficina.Models.StatusPeca.ESTOQUE_BAIXO => "status-low",
+        _ => "status-empty"
+    };
+
+    string TextoStatus(EstoqueOficina.Models.StatusPeca status) => status switch
+    {
+        EstoqueOficina.Models.StatusPeca.DISPONIVEL => "Disponível",
+        EstoqueOficina.Models.StatusPeca.ESTOQUE_BAIXO => "Estoque Baixo",
+        _ => "Sem Estoque"
+    };
 }
 
-<h1 class="mb-4">Consultar peças</h1>
+<header class="page-heading">
+    <span class="eyebrow">Consulta rápida</span>
+    <h1>Consultar peças</h1>
+    <p>Encontre uma peça pelo nome ou pelo código.</p>
+</header>
 
-<form asp-controller="Peca" asp-action="Consultar" method="get" class="mb-4">
+<form asp-controller="Peca" asp-action="Consultar" method="get" class="search-sticky mb-4">
     <label for="busca" class="visually-hidden">Buscar por nome ou código</label>
-    <div class="input-group input-group-lg">
+    <div class="input-group input-group-lg search-control">
+        <span class="input-group-text" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" />
+            </svg>
+        </span>
         <input id="busca"
                name="busca"
                value="@Model.Busca"
                type="search"
                class="form-control"
-               placeholder="Digite o nome ou código da peça"
-               autocomplete="off"
-               autofocus />
-        <button class="btn btn-primary px-4" type="submit">Buscar</button>
+               placeholder="Nome ou código da peça"
+               autocomplete="off" />
+        <button class="btn btn-teal btn-touch" type="submit">Buscar</button>
     </div>
 </form>
 
 @if (Model.Pecas.Count == 0)
 {
-    <p class="alert alert-info" role="status">Nenhuma peça encontrada</p>
+    <div class="empty-state" role="status">
+        <span class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5M8 10h6" />
+            </svg>
+        </span>
+        <h2>Nenhuma peça encontrada</h2>
+        <p>Confira o nome ou o código digitado e tente novamente.</p>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+    <div class="d-md-none piece-card-list">
+        @foreach (var peca in Model.Pecas)
+        {
+            <article class="piece-card">
+                <div class="piece-card-heading">
+                    <div>
+                        <h2>@peca.Nome</h2>
+                        <span class="piece-code">@peca.Codigo</span>
+                    </div>
+                    <span class="status-badge @ClasseStatus(peca.Status)">@TextoStatus(peca.Status)</span>
+                </div>
+                <p class="piece-category">Categoria: @peca.Categoria.Nome</p>
+                <div class="piece-balance">
+                    <span>Saldo disponível</span>
+                    <strong>@peca.QuantidadeAtual.ToString("0.###") <small>@peca.UnidadeMedida</small></strong>
+                </div>
+                <div class="piece-card-values">
+                    <span>Preço unitário <strong>@peca.PrecoUnitario.ToString("C2", culturaPtBr)</strong></span>
+                    <span>Valor em estoque <strong>@((peca.QuantidadeAtual * peca.PrecoUnitario).ToString("C2", culturaPtBr))</strong></span>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div class="d-none d-md-block table-responsive data-table-wrap">
+        <table class="table table-hover align-middle data-table">
             <thead>
                 <tr>
                     <th scope="col">Código</th>
@@ -45,25 +101,12 @@ else
                 {
                     <tr>
                         <td>@peca.Codigo</td>
-                        <td>@peca.Nome</td>
+                        <td class="fw-semibold">@peca.Nome</td>
                         <td>@peca.Categoria.Nome</td>
-                        <td>@peca.QuantidadeAtual.ToString("0.###") @peca.UnidadeMedida</td>
+                        <td class="fw-bold">@peca.QuantidadeAtual.ToString("0.###") @peca.UnidadeMedida</td>
                         <td>@peca.PrecoUnitario.ToString("C2", culturaPtBr)</td>
                         <td>@((peca.QuantidadeAtual * peca.PrecoUnitario).ToString("C2", culturaPtBr))</td>
-                        <td>
-                            @switch (peca.Status)
-                            {
-                                case EstoqueOficina.Models.StatusPeca.DISPONIVEL:
-                                    <span class="badge bg-success">Disponível</span>
-                                    break;
-                                case EstoqueOficina.Models.StatusPeca.ESTOQUE_BAIXO:
-                                    <span class="badge bg-warning text-dark">Estoque Baixo</span>
-                                    break;
-                                case EstoqueOficina.Models.StatusPeca.SEM_ESTOQUE:
-                                    <span class="badge bg-danger">Sem Estoque</span>
-                                    break;
-                            }
-                        </td>
+                        <td><span class="status-badge @ClasseStatus(peca.Status)">@TextoStatus(peca.Status)</span></td>
                     </tr>
                 }
             </tbody>
