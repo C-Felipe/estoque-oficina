@@ -1,44 +1,81 @@
 @startuml
 title Diagrama de Sequência - Registrar Saída de Peça
 
-actor "Estoquista" as Resp
-boundary "TelaSaida" as Tela
+actor "Responsável pelo Estoque" as Resp
+boundary "Formulario Saida (Razor)" as Tela
 control "MovimentacaoController" as Ctrl
 participant "MovimentacaoService" as Svc
+participant "TransacaoRepository" as Transacao
 participant "PecaRepository" as PecaRepo
+participant "UsuarioRepository" as UsuarioRepo
 participant "MovimentacaoRepository" as MovRepo
 participant "peca : Peca" as Peca
+database "AppDbContext / SQLite" as Banco
 
 Resp -> Tela : informa peça, quantidade e observação
-Tela -> Ctrl : registrarSaida(pecaId, quantidade, usuarioId, obs)
-Ctrl -> Svc : registrarSaida(pecaId, quantidade, usuarioId, obs)
-Svc -> PecaRepo : buscarPorId(pecaId)
-PecaRepo --> Svc : peca
+Tela -> Ctrl : Saida(MovimentacaoFormularioViewModel)
+Ctrl -> Ctrl : valida quantidade e obtém usuário da claim
 
-alt peça não encontrada
-  Svc --> Ctrl : erro "Peça não encontrada"
-  Ctrl --> Tela : erro
-  Tela --> Resp : exibe mensagem de erro
-else peça encontrada
-  Svc -> Peca : possuiSaldo(quantidade)
-  Peca --> Svc : resultado
+alt formulário inválido ou claim sem identificador
+  Ctrl --> Tela : erros de validação / acesso negado
+  Tela --> Resp : exibe mensagem
+else formulário válido
+  Ctrl -> Svc : RegistrarSaida(pecaId, quantidade, usuarioId, observacao)
+  Svc -> Transacao : Executar(operacao)
+  Transacao -> Banco : BeginTransaction()
+  Svc -> PecaRepo : BuscarPorId(pecaId)
+  PecaRepo -> Banco : consulta peça e categoria
+  Banco --> PecaRepo : peça ou null
+  PecaRepo --> Svc : peça
 
-  alt saldo insuficiente
-    Svc --> Ctrl : erro "Saldo insuficiente"
-    Ctrl --> Tela : erro
-    Tela --> Resp : exibe mensagem de erro
-  else saldo suficiente
-    Svc -> Peca : retirar(quantidade)
-    Svc -> Peca : atualizarStatus()
-    Svc -> PecaRepo : salvar(peca)
-    create "mov : Movimentacao" as Mov
-    Svc -> Mov : criar(SAIDA, quantidade, usuarioId, obs)
-    Svc -> MovRepo : salvar(mov)
-    Svc -> Peca : estaAbaixoDoMinimo()
-    Peca --> Svc : abaixoDoMinimo
-    Svc --> Ctrl : movimentacao + alerta de estoque baixo (se houver)
-    Ctrl --> Tela : movimentacao
-    Tela --> Resp : exibe confirmação e alerta (se houver)
+  alt peça inexistente ou inativa
+    Svc --> Transacao : erro "Peça não encontrada"
+    Transacao -> Banco : rollback ao descartar transação
+    Transacao --> Ctrl : exceção
+    Ctrl --> Tela : erro de operação
+    Tela --> Resp : exibe mensagem
+  else peça ativa
+    Svc -> Peca : PossuiSaldo(quantidade)
+    Peca --> Svc : resultado
+
+    alt saldo insuficiente
+      Svc --> Transacao : erro "Saldo insuficiente"
+      Transacao -> Banco : rollback ao descartar transação
+      Transacao --> Ctrl : exceção
+      Ctrl --> Tela : erro de operação
+      Tela --> Resp : exibe mensagem
+    else saldo suficiente
+      Svc -> Peca : Retirar(quantidade)
+      Peca -> Peca : valida quantidade > 0 e atualiza saldo
+      Svc -> Peca : AtualizarStatus()
+      Svc -> PecaRepo : Salvar(peca)
+      PecaRepo -> Banco : SaveChanges()
+      Svc -> UsuarioRepo : BuscarPorId(usuarioId)
+      UsuarioRepo -> Banco : consulta usuário responsável
+      Banco --> UsuarioRepo : usuário ou null
+      UsuarioRepo --> Svc : usuário
+
+      alt usuário inexistente ou falha ao persistir
+        Svc --> Transacao : exceção
+        Transacao -> Banco : rollback da transação
+        Transacao --> Ctrl : exceção
+        Ctrl --> Tela : erro de operação
+        Tela --> Resp : exibe mensagem
+      else usuário encontrado
+        create "movimentacao : Movimentacao" as Mov
+        Svc -> Mov : constrói SAIDA, quantidade, data, observação, peça e usuário
+        Svc -> MovRepo : Salvar(movimentacao)
+        MovRepo -> Banco : SaveChanges()
+        Svc -> Peca : EstaAbaixoDoMinimo()
+        Peca --> Svc : alertaEstoqueBaixo
+        Svc --> Transacao : ResultadoMovimentacao
+        Transacao -> Banco : Commit()
+        Transacao --> Ctrl : ResultadoMovimentacao
+        Ctrl -> Ctrl : adiciona confirmação e alerta em TempData
+        Ctrl --> Tela : redireciona à tela de saída
+        Tela --> Resp : exibe confirmação e alerta (se aplicável)
+      end
+    end
   end
 end
 @enduml

@@ -14,6 +14,7 @@ rectangle "Sistema de Estoque de Peças" {
   usecase "Consultar histórico de movimentações" as UC06
   usecase "Validar saldo disponível" as UC07
   usecase "Alertar estoque baixo" as UC08
+  usecase "Gerenciar categorias" as UC09
 }
 
 Mec --> UC01
@@ -25,6 +26,7 @@ Resp --> UC03
 Resp --> UC04
 Resp --> UC05
 Resp --> UC06
+Resp --> UC09
 
 UC05 ..> UC07 : <<include>>
 UC08 .> UC05 : <<extend>>

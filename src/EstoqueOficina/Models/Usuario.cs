@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Identity;
-
 namespace EstoqueOficina.Models;
 
 public class Usuario
@@ -23,16 +21,4 @@ public class Usuario
     public PerfilUsuario Perfil { get; private set; }
     public ICollection<Movimentacao> Movimentacoes { get; private set; } = new List<Movimentacao>();
 
-    public bool Autenticar(string login, string senha)
-    {
-        if (Login != login)
-        {
-            return false;
-        }
-
-        var passwordHasher = new PasswordHasher<Usuario>();
-        return passwordHasher.VerifyHashedPassword(this, SenhaHash, senha) != PasswordVerificationResult.Failed;
-    }
-
-    public PerfilUsuario GetPerfil() => Perfil;
 }

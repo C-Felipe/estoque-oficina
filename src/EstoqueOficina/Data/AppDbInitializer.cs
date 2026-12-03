@@ -51,9 +51,9 @@ public static class AppDbInitializer
             new PecaSeed("LUB-001", "Graxa multiuso", "kg", 1m, 4.5m, "Lubrificantes"),
             new PecaSeed("FILT-001", "Filtro de óleo", "un", 4m, 12m, "Filtros"),
             new PecaSeed("FILT-002", "Filtro de ar", "un", 3m, 8m, "Filtros"),
-            new PecaSeed("FILT-003", "Filtro de combustível", "un", 3m, 1m, "Filtros"),
+            new PecaSeed("FILT-003", "Filtro de combustível", "un", 3m, 0m, "Filtros"),
             new PecaSeed("FIXA-001", "Parafuso M8", "un", 10m, 50m, "Fixação"),
-            new PecaSeed("FIXA-002", "Porca M8", "un", 10m, 30m, "Fixação"),
+            new PecaSeed("FIXA-002", "Porca M8", "un", 10m, 5m, "Fixação"),
             new PecaSeed("FIXA-003", "Arruela M8", "un", 10m, 2m, "Fixação")
         };
 
@@ -65,14 +65,37 @@ public static class AppDbInitializer
             }
 
             var peca = new Peca(dado.Codigo, dado.Nome, dado.UnidadeMedida, dado.EstoqueMinimo, categorias[dado.Categoria].Id);
-            peca.Adicionar(dado.SaldoInicial);
             dbContext.Pecas.Add(peca);
+            if (dado.SaldoInicial > 0)
+            {
+                peca.Adicionar(dado.SaldoInicial);
+                dbContext.Movimentacoes.Add(new Movimentacao(
+                    TipoMovimentacao.ENTRADA,
+                    dado.SaldoInicial,
+                    DateTime.Now,
+                    "Saldo inicial de demonstração",
+                    peca,
+                    responsavel));
+            }
+        }
+
+        await dbContext.SaveChangesAsync();
+
+        var aguaDestilada = await dbContext.Pecas.SingleOrDefaultAsync(peca => peca.Codigo == "AGUA-001");
+        if (aguaDestilada is not null
+            && aguaDestilada.Status != StatusPeca.INATIVA
+            && aguaDestilada.QuantidadeAtual >= 2m
+            && !await dbContext.Movimentacoes.AnyAsync(movimentacao =>
+                movimentacao.PecaId == aguaDestilada.Id
+                && movimentacao.Observacao == "Saída de demonstração"))
+        {
+            aguaDestilada.Retirar(2m);
             dbContext.Movimentacoes.Add(new Movimentacao(
-                TipoMovimentacao.ENTRADA,
-                dado.SaldoInicial,
-                DateTime.UtcNow,
-                "Saldo inicial de demonstração",
-                peca,
+                TipoMovimentacao.SAIDA,
+                2m,
+                DateTime.Now,
+                "Saída de demonstração",
+                aguaDestilada,
                 responsavel));
         }
 

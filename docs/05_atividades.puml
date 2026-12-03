@@ -5,32 +5,50 @@ title Diagrama de Atividades - Registrar Saída de Peça
 start
 :Abrir tela de saída de peça;
 :Buscar peça pelo nome ou código;
+:Informar quantidade retirada e observação opcional;
 
 |Sistema|
-:Pesquisar peça no estoque;
+:Validar formulário e obter o ID do usuário autenticado;
+if (Dados válidos?) then (não)
+  :Exibir mensagem de validação;
+  stop
+else (sim)
+endif
+:Iniciar transação;
+:Pesquisar peça ativa no estoque;
 if (Peça encontrada?) then (não)
+  :Cancelar transação;
   :Exibir mensagem "Peça não encontrada";
   stop
 else (sim)
 endif
-
-|Responsável pelo Estoque|
-:Informar quantidade retirada e observação;
-
-|Sistema|
 if (Saldo suficiente?) then (não)
+  :Cancelar transação;
   :Exibir mensagem "Saldo insuficiente";
   stop
 else (sim)
 endif
-:Subtrair quantidade do saldo da peça;
-:Atualizar status da peça;
-:Registrar movimentação de saída no histórico;
-if (Saldo abaixo do estoque mínimo?) then (sim)
-  :Exibir alerta de estoque baixo;
+:Peca.Retirar(quantidade);
+note right
+  A operação também valida quantidade maior que zero.
+  O saldo só muda por Retirar.
+end note
+:Atualizar status derivado do saldo;
+:Salvar saldo atualizado;
+:Criar movimentação imutável de saída;
+:Salvar movimentação;
+if (Falha em qualquer gravação?) then (sim)
+  :Cancelar transação;
+  :Exibir mensagem de erro;
+  stop
+else (não)
+  :Confirmar transação;
+endif
+if (Saldo <= estoque mínimo?) then (sim)
+  :Preparar alerta de estoque baixo;
 else (não)
 endif
-:Exibir confirmação da saída;
+:Exibir confirmação e alerta (se aplicável);
 
 |Responsável pelo Estoque|
 :Visualizar confirmação;

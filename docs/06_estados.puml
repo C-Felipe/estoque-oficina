@@ -8,9 +8,9 @@ state "Inativa" as Inativa
 
 [*] --> SemEstoque : cadastrar peça (saldo zero)
 
-SemEstoque --> EstoqueBaixo : registrar entrada [saldo > 0 e saldo <= mínimo]
+SemEstoque --> EstoqueBaixo : registrar entrada [0 < saldo <= mínimo]
 SemEstoque --> Disponivel : registrar entrada [saldo > mínimo]
-SemEstoque --> Inativa : desativar peça
+SemEstoque --> Inativa : desativar peça [saldo = 0]
 
 EstoqueBaixo --> EstoqueBaixo : registrar entrada ou saída [0 < saldo <= mínimo]
 EstoqueBaixo --> Disponivel : registrar entrada [saldo > mínimo]
@@ -21,4 +21,14 @@ Disponivel --> EstoqueBaixo : registrar saída [0 < saldo <= mínimo]
 Disponivel --> SemEstoque : registrar saída [saldo = 0]
 
 Inativa --> SemEstoque : reativar peça
+
+note right of EstoqueBaixo
+  RN05: após uma movimentação, saldo <= mínimo gera alerta.
+  Com saldo zero o status é Sem Estoque (RN10), não Estoque Baixo.
+end note
+
+note right of Inativa
+  Desativar exige saldo zero.
+  Enquanto inativa, a peça não recebe movimentações.
+end note
 @enduml

@@ -50,17 +50,6 @@ public class PecaService(IPecaRepository pecaRepository)
     public Peca? BuscarPorId(int id) =>
         pecaRepository.BuscarPorId(id);
 
-    public decimal ConsultarSaldo(int id)
-    {
-        var peca = pecaRepository.BuscarPorId(id);
-        if (peca is null)
-        {
-            throw new KeyNotFoundException("Peça não encontrada.");
-        }
-
-        return peca.QuantidadeAtual;
-    }
-
     public void Desativar(int id)
     {
         var peca = pecaRepository.BuscarPorId(id)

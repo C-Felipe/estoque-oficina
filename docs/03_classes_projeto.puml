@@ -20,114 +20,306 @@ enum StatusPeca {
 }
 
 class Usuario {
-  -id : int
-  -nome : String
-  -login : String
-  -senhaHash : String
-  -perfil : PerfilUsuario
-  +autenticar(login : String, senha : String) : boolean
-  +getPerfil() : PerfilUsuario
+  +Id : int
+  +Nome : string
+  +Login : string
+  +SenhaHash : string
+  +Perfil : PerfilUsuario
+  +Movimentacoes : ICollection<Movimentacao>
+  +Usuario(nome : string, login : string, senhaHash : string, perfil : PerfilUsuario)
 }
 
 class Categoria {
-  -id : int
-  -nome : String
-  +getNome() : String
+  +Id : int
+  +Nome : string
+  +Pecas : ICollection<Peca>
+  +Categoria(nome : string)
 }
 
 class Peca {
-  -id : int
-  -codigo : String
-  -nome : String
-  -unidadeMedida : String
-  -quantidadeAtual : double
-  -estoqueMinimo : double
-  -status : StatusPeca
-  +possuiSaldo(quantidade : double) : boolean
-  +adicionar(quantidade : double) : void
-  +retirar(quantidade : double) : void
-  +estaAbaixoDoMinimo() : boolean
-  +atualizarStatus() : void
-  +desativar() : void
-  +reativar() : void
-}
-
-class PecaDTO {
-  -codigo : String
-  -nome : String
-  -unidadeMedida : String
-  -estoqueMinimo : double
-  -categoriaId : int
+  +Id : int
+  +Codigo : string
+  +Nome : string
+  +UnidadeMedida : string
+  +QuantidadeAtual : decimal
+  +EstoqueMinimo : decimal
+  +Status : StatusPeca
+  +CategoriaId : int
+  +Categoria : Categoria
+  +Movimentacoes : ICollection<Movimentacao>
+  +Peca(codigo : string, nome : string, unidadeMedida : string, estoqueMinimo : decimal, categoriaId : int)
+  +PossuiSaldo(quantidade : decimal) : bool
+  +Adicionar(quantidade : decimal) : void
+  +Retirar(quantidade : decimal) : void
+  +EstaAbaixoDoMinimo() : bool
+  +AtualizarStatus() : void
+  +Desativar() : void
+  +Reativar() : void
+  -ValidarPecaAtiva() : void
 }
 
 class Movimentacao {
-  -id : int
-  -tipo : TipoMovimentacao
-  -quantidade : double
-  -dataHora : LocalDateTime
-  -observacao : String
-  +getTipo() : TipoMovimentacao
-  +getQuantidade() : double
+  +Id : int
+  +Tipo : TipoMovimentacao
+  +Quantidade : decimal
+  +DataHora : DateTime
+  +Observacao : string?
+  +PecaId : int
+  +Peca : Peca
+  +UsuarioId : int
+  +Usuario : Usuario
+  +Movimentacao(tipo : TipoMovimentacao, quantidade : decimal, dataHora : DateTime, observacao : string?, peca : Peca, usuario : Usuario)
 }
 
-class PecaController {
-  +cadastrar(dados : PecaDTO) : Peca
-  +atualizar(id : int, dados : PecaDTO) : Peca
-  +desativar(id : int) : void
-  +buscarPorNome(nome : String) : List<Peca>
-  +consultarSaldo(id : int) : double
+class PecaDTO {
+  +Codigo : string
+  +Nome : string
+  +UnidadeMedida : string
+  +EstoqueMinimo : decimal?
+  +CategoriaId : int
 }
 
-class MovimentacaoController {
-  +registrarEntrada(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
-  +registrarSaida(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
-  +consultarHistorico(pecaId : int) : List<Movimentacao>
+class ResultadoMovimentacao {
+  +Movimentacao : Movimentacao
+  +AlertaEstoqueBaixo : bool
+}
+
+class LoginViewModel {
+  +Login : string
+  +Senha : string
+}
+
+class CategoriaCadastroViewModel {
+  +Nome : string
+  +Categorias : List<Categoria>
+}
+
+class ConsultaPecasViewModel {
+  +Busca : string
+  +Pecas : List<Peca>
+}
+
+class HistoricoMovimentacoesViewModel {
+  +PecaId : int?
+  +Pecas : List<Peca>
+  +Movimentacoes : List<Movimentacao>
+}
+
+class MovimentacaoFormularioViewModel {
+  +PecaId : int
+  +Quantidade : string?
+  +Observacao : string?
+  +Pecas : List<Peca>
+  +MensagemSucesso : string?
+  +AlertaEstoqueBaixo : bool
+}
+
+class ErrorViewModel {
+  +RequestId : string?
+  +ShowRequestId : bool
+}
+
+class AutenticacaoService {
+  +Autenticar(login : string, senha : string) : Usuario?
+}
+
+class CategoriaService {
+  +BuscarTodas() : List<Categoria>
+  +BuscarPorId(id : int) : Categoria?
+  +Cadastrar(nome : string) : Categoria
 }
 
 class PecaService {
-  +cadastrar(dados : PecaDTO) : Peca
-  +atualizar(id : int, dados : PecaDTO) : Peca
-  +desativar(id : int) : void
-  +buscarPorNome(nome : String) : List<Peca>
-  +consultarSaldo(id : int) : double
+  +Cadastrar(dados : PecaDTO) : Peca
+  +Atualizar(id : int, dados : PecaDTO) : Peca
+  +BuscarPorNome(nome : string) : List<Peca>
+  +ListarTodas() : List<Peca>
+  +BuscarPorId(id : int) : Peca?
+  +Desativar(id : int) : void
+  +Reativar(id : int) : void
+  {static} -ObterEstoqueMinimo(dados : PecaDTO) : decimal
 }
 
 class MovimentacaoService {
-  +registrarEntrada(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
-  +registrarSaida(pecaId : int, quantidade : double, usuarioId : int, obs : String) : Movimentacao
-  +consultarHistorico(pecaId : int) : List<Movimentacao>
+  +ListarPecasDisponiveis() : List<Peca>
+  +ConsultarHistorico(pecaId : int?) : List<Movimentacao>
+  +RegistrarEntrada(pecaId : int, quantidade : decimal, usuarioId : int, observacao : string?) : ResultadoMovimentacao
+  +RegistrarSaida(pecaId : int, quantidade : decimal, usuarioId : int, observacao : string?) : ResultadoMovimentacao
+  -BuscarPecaAtiva(pecaId : int) : Peca
 }
 
-interface PecaRepository {
-  +salvar(peca : Peca) : void
-  +buscarPorId(id : int) : Peca
-  +buscarPorNome(nome : String) : List<Peca>
+interface IUsuarioRepository {
+  +BuscarPorId(id : int) : Usuario?
+  +BuscarPorLogin(login : string) : Usuario?
 }
 
-interface MovimentacaoRepository {
-  +salvar(mov : Movimentacao) : void
-  +listarPorPeca(pecaId : int) : List<Movimentacao>
+interface ICategoriaRepository {
+  +Salvar(categoria : Categoria) : void
+  +BuscarPorId(id : int) : Categoria?
+  +BuscarTodas() : List<Categoria>
 }
 
-interface UsuarioRepository {
-  +buscarPorId(id : int) : Usuario
-  +buscarPorLogin(login : String) : Usuario
+interface IPecaRepository {
+  +Salvar(peca : Peca) : void
+  +BuscarPorId(id : int) : Peca?
+  +BuscarPorNome(nome : string) : List<Peca>
+  +ListarTodas() : List<Peca>
+  +CodigoExiste(codigo : string) : bool
+}
+
+interface IMovimentacaoRepository {
+  +Salvar(movimentacao : Movimentacao) : void
+  +ListarPorPeca(pecaId : int) : List<Movimentacao>
+  +ListarTodas() : List<Movimentacao>
+}
+
+interface ITransacaoRepository {
+  +Executar<T>(operacao : Func<T>) : T
+}
+
+class UsuarioRepository {
+  +BuscarPorId(id : int) : Usuario?
+  +BuscarPorLogin(login : string) : Usuario?
+}
+
+class CategoriaRepository {
+  +Salvar(categoria : Categoria) : void
+  +BuscarPorId(id : int) : Categoria?
+  +BuscarTodas() : List<Categoria>
+}
+
+class PecaRepository {
+  +Salvar(peca : Peca) : void
+  +BuscarPorId(id : int) : Peca?
+  +BuscarPorNome(nome : string) : List<Peca>
+  +ListarTodas() : List<Peca>
+  +CodigoExiste(codigo : string) : bool
+  {static} -Normalizar(texto : string) : string
+}
+
+class MovimentacaoRepository {
+  +Salvar(movimentacao : Movimentacao) : void
+  +ListarPorPeca(pecaId : int) : List<Movimentacao>
+  +ListarTodas() : List<Movimentacao>
+}
+
+class TransacaoRepository {
+  +Executar<T>(operacao : Func<T>) : T
+}
+
+class AppDbContext {
+  +Usuarios : DbSet<Usuario>
+  +Categorias : DbSet<Categoria>
+  +Pecas : DbSet<Peca>
+  +Movimentacoes : DbSet<Movimentacao>
+  #OnModelCreating(modelBuilder : ModelBuilder) : void
+}
+
+class AppDbInitializer {
+  {static} +InitializeAsync(services : IServiceProvider) : Task
+}
+
+class "PecaSeed (record privado)" as PecaSeed {
+  +Codigo : string
+  +Nome : string
+  +UnidadeMedida : string
+  +EstoqueMinimo : decimal
+  +SaldoInicial : decimal
+  +Categoria : string
+}
+
+class AccountController {
+  +Login() : IActionResult
+  +Login(model : LoginViewModel) : Task<IActionResult>
+  +Logout() : Task<IActionResult>
+  +AcessoNegado() : IActionResult
+}
+
+class CategoriasController {
+  +Index() : IActionResult
+  +Cadastrar(modelo : CategoriaCadastroViewModel) : IActionResult
+}
+
+class HomeController {
+  +Index() : IActionResult
+  +Privacy() : IActionResult
+  +Error() : IActionResult
+}
+
+class PecaController {
+  +Consultar(busca : string?) : IActionResult
+  +Index() : IActionResult
+  +Cadastrar() : IActionResult
+  +Cadastrar(dados : PecaDTO) : IActionResult
+  +Editar(id : int) : IActionResult
+  +Atualizar(id : int, dados : PecaDTO) : IActionResult
+  +Desativar(id : int) : IActionResult
+  +Reativar(id : int) : IActionResult
+  -PrepararCategorias(categoriaId : int) : void
+  -ValidarCategoria(categoriaId : int) : void
+}
+
+class MovimentacaoController {
+  +Historico(pecaId : int?) : IActionResult
+  +Entrada() : IActionResult
+  +Entrada(modelo : MovimentacaoFormularioViewModel) : IActionResult
+  +Saida() : IActionResult
+  +Saida(modelo : MovimentacaoFormularioViewModel) : IActionResult
+  -Registrar(modelo : MovimentacaoFormularioViewModel, tipo : TipoMovimentacao) : IActionResult
+  -CriarModelo() : MovimentacaoFormularioViewModel
 }
 
 Usuario --> PerfilUsuario
 Peca --> StatusPeca
 Movimentacao --> TipoMovimentacao
-
 Categoria "1" o-- "0..*" Peca
 Peca "1" *-- "0..*" Movimentacao
-Usuario "1" --> "0..*" Movimentacao : registra
+Usuario "1" --> "0..*" Movimentacao : responsavel
 
+AutenticacaoService ..> IUsuarioRepository
+AutenticacaoService ..> Usuario
+CategoriaService ..> ICategoriaRepository
+PecaService ..> IPecaRepository
+MovimentacaoService ..> IPecaRepository
+MovimentacaoService ..> IMovimentacaoRepository
+MovimentacaoService ..> IUsuarioRepository
+MovimentacaoService ..> ITransacaoRepository
+
+UsuarioRepository ..|> IUsuarioRepository
+CategoriaRepository ..|> ICategoriaRepository
+PecaRepository ..|> IPecaRepository
+MovimentacaoRepository ..|> IMovimentacaoRepository
+TransacaoRepository ..|> ITransacaoRepository
+
+PecaRepository ..> AppDbContext
+CategoriaRepository ..> AppDbContext
+UsuarioRepository ..> AppDbContext
+MovimentacaoRepository ..> AppDbContext
+TransacaoRepository ..> AppDbContext
+AppDbContext --> Usuario
+AppDbContext --> Categoria
+AppDbContext --> Peca
+AppDbContext --> Movimentacao
+AppDbInitializer ..> AppDbContext
+AppDbInitializer ..> PecaSeed
+
+AccountController ..> AutenticacaoService
+AccountController ..> LoginViewModel
+CategoriasController ..> CategoriaService
+CategoriasController ..> CategoriaCadastroViewModel
 PecaController ..> PecaService
+PecaController ..> CategoriaService
 PecaController ..> PecaDTO
+PecaController ..> ConsultaPecasViewModel
 MovimentacaoController ..> MovimentacaoService
+MovimentacaoController ..> PecaService
+MovimentacaoController ..> MovimentacaoFormularioViewModel
+MovimentacaoController ..> HistoricoMovimentacoesViewModel
+HomeController ..> ErrorViewModel
 
-PecaService ..> PecaRepository
-MovimentacaoService ..> PecaRepository
-MovimentacaoService ..> MovimentacaoRepository
-MovimentacaoService ..> UsuarioRepository
+note bottom
+  Program.cs configura DI, SQLite, cookies e políticas de autorização.
+  As entidades expõem propriedades C#; saldo, status e movimentação usam setters privados.
+  O saldo e o status são alterados pelas operações de Peca, não pelo formulário.
+end note
 @enduml
