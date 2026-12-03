@@ -39,6 +39,16 @@
             <span asp-validation-for="EstoqueMinimo" class="text-danger"></span>
         </div>
         <div class="col-md-6">
+            <label asp-for="PrecoUnitario" class="form-label">Preço unitário</label>
+            <input asp-for="PrecoUnitario"
+                   value="@Model.PrecoUnitario?.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))"
+                   class="form-control"
+                   type="text"
+                   inputmode="decimal"
+                   placeholder="Ex.: 12,50" />
+            <span asp-validation-for="PrecoUnitario" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
             <label asp-for="CategoriaId" class="form-label">Categoria</label>
             <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select">
                 <option value="">Selecione uma categoria</option>

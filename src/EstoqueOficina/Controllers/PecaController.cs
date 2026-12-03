@@ -58,6 +58,12 @@ public class PecaController(PecaService pecaService, CategoriaService categoriaS
             PrepararCategorias(dados.CategoriaId);
             return View("Formulario", dados);
         }
+        catch (ArgumentOutOfRangeException excecao)
+        {
+            ModelState.AddModelError(nameof(dados.PrecoUnitario), excecao.Message);
+            PrepararCategorias(dados.CategoriaId);
+            return View("Formulario", dados);
+        }
     }
 
     [Authorize(Policy = "SomenteResponsavel")]
@@ -76,6 +82,7 @@ public class PecaController(PecaService pecaService, CategoriaService categoriaS
             Nome = peca.Nome,
             UnidadeMedida = peca.UnidadeMedida,
             EstoqueMinimo = peca.EstoqueMinimo,
+            PrecoUnitario = peca.PrecoUnitario,
             CategoriaId = peca.CategoriaId
         };
         PrepararCategorias(dados.CategoriaId);
@@ -105,6 +112,13 @@ public class PecaController(PecaService pecaService, CategoriaService categoriaS
         catch (KeyNotFoundException)
         {
             return NotFound();
+        }
+        catch (ArgumentOutOfRangeException excecao)
+        {
+            ModelState.AddModelError(nameof(dados.PrecoUnitario), excecao.Message);
+            PrepararCategorias(dados.CategoriaId);
+            ViewData["ModoEdicao"] = true;
+            return View("Formulario", dados);
         }
     }
 

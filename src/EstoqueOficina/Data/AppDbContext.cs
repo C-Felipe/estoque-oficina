@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasIndex(peca => peca.Codigo).IsUnique();
             entity.Property(peca => peca.QuantidadeAtual).HasPrecision(18, 3);
             entity.Property(peca => peca.EstoqueMinimo).HasPrecision(18, 3);
+            entity.Property(peca => peca.PrecoUnitario).HasPrecision(18, 2);
             entity.HasOne(peca => peca.Categoria)
                 .WithMany(categoria => categoria.Pecas)
                 .HasForeignKey(peca => peca.CategoriaId)
@@ -30,6 +31,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Movimentacao>(entity =>
         {
             entity.Property(movimentacao => movimentacao.Quantidade).HasPrecision(18, 3);
+            entity.Property(movimentacao => movimentacao.PrecoUnitario).HasPrecision(18, 2);
+            entity.Property(movimentacao => movimentacao.SaldoApos).HasPrecision(18, 3);
             entity.HasOne(movimentacao => movimentacao.Peca)
                 .WithMany(peca => peca.Movimentacoes)
                 .HasForeignKey(movimentacao => movimentacao.PecaId)

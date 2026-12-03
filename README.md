@@ -1,8 +1,9 @@
 # Sistema de Controle de Estoque de Peças para Oficina
 
 Aplicação web para cadastrar e consultar peças e categorias, acompanhar saldos e
-registrar entradas, saídas e histórico de movimentações de uma oficina. O sistema
-não controla serviços, ordens de serviço, clientes, veículos, compras ou fornecedores.
+preços, calcular valores em estoque e registrar entradas, saídas e histórico de
+movimentações com snapshots de preço e saldo. O sistema não controla serviços,
+ordens de serviço, clientes, veículos, compras ou fornecedores.
 
 ## Tecnologias
 
@@ -71,6 +72,7 @@ docs/                         Requisitos, diagramas UML e correspondência códi
 src/EstoqueOficina/
   Controllers/                Endpoints MVC e políticas de acesso
   Data/                       DbContext, migrations e inicialização/seed
+  ModelBinding/               Conversão de preço em formato pt-BR
   Models/                     Entidades, enums, DTOs e view models
   Repositories/               Interfaces e persistência com EF Core/SQLite
   Services/                   Regras de aplicação e casos de uso

@@ -1,6 +1,7 @@
 @model EstoqueOficina.Models.HistoricoMovimentacoesViewModel
 @{
     ViewData["Title"] = "Histórico de movimentações";
+    var culturaPtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
 }
 
 <h1 class="mb-4">Histórico de movimentações</h1>
@@ -40,6 +41,9 @@ else
                     <th scope="col">Peça</th>
                     <th scope="col">Tipo</th>
                     <th scope="col">Quantidade</th>
+                    <th scope="col">Preço unit.</th>
+                    <th scope="col">Valor total</th>
+                    <th scope="col">Saldo após</th>
                     <th scope="col">Responsável</th>
                     <th scope="col">Observação</th>
                 </tr>
@@ -61,6 +65,9 @@ else
                             }
                         </td>
                         <td>@movimentacao.Quantidade.ToString("0.###") @movimentacao.Peca.UnidadeMedida</td>
+                        <td>@movimentacao.PrecoUnitario.ToString("C2", culturaPtBr)</td>
+                        <td>@movimentacao.ValorTotal.ToString("C2", culturaPtBr)</td>
+                        <td>@movimentacao.SaldoApos.ToString("0.###", culturaPtBr) @movimentacao.Peca.UnidadeMedida</td>
                         <td>@movimentacao.Usuario.Nome</td>
                         <td>@movimentacao.Observacao</td>
                     </tr>

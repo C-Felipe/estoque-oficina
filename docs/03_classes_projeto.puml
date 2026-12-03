@@ -7,6 +7,11 @@ enum PerfilUsuario {
   RESPONSAVEL_ESTOQUE
 }
 
+class PrecoUnitarioModelBinder {
+  +BindModelAsync(bindingContext : ModelBindingContext) : Task
+  {static} +TentarConverter(texto : string, out preco : decimal) : bool
+}
+
 enum TipoMovimentacao {
   ENTRADA
   SAIDA
@@ -43,11 +48,13 @@ class Peca {
   +UnidadeMedida : string
   +QuantidadeAtual : decimal
   +EstoqueMinimo : decimal
+  +PrecoUnitario : decimal
   +Status : StatusPeca
   +CategoriaId : int
   +Categoria : Categoria
   +Movimentacoes : ICollection<Movimentacao>
-  +Peca(codigo : string, nome : string, unidadeMedida : string, estoqueMinimo : decimal, categoriaId : int)
+  +Peca(codigo : string, nome : string, unidadeMedida : string, estoqueMinimo : decimal, categoriaId : int, precoUnitario : decimal = 0)
+  +AtualizarPrecoUnitario(precoUnitario : decimal) : void
   +PossuiSaldo(quantidade : decimal) : bool
   +Adicionar(quantidade : decimal) : void
   +Retirar(quantidade : decimal) : void
@@ -62,6 +69,9 @@ class Movimentacao {
   +Id : int
   +Tipo : TipoMovimentacao
   +Quantidade : decimal
+  +PrecoUnitario : decimal
+  +SaldoApos : decimal
+  +ValorTotal : decimal {derived}
   +DataHora : DateTime
   +Observacao : string?
   +PecaId : int
@@ -76,7 +86,9 @@ class PecaDTO {
   +Nome : string
   +UnidadeMedida : string
   +EstoqueMinimo : decimal?
+  +PrecoUnitario : decimal? = 0
   +CategoriaId : int
+  +Validate(validationContext : ValidationContext) : IEnumerable<ValidationResult>
 }
 
 class ResultadoMovimentacao {
@@ -108,6 +120,7 @@ class HistoricoMovimentacoesViewModel {
 class MovimentacaoFormularioViewModel {
   +PecaId : int
   +Quantidade : string?
+  +PrecoUnitarioCompra : decimal?
   +Observacao : string?
   +Pecas : List<Peca>
   +MensagemSucesso : string?
@@ -138,12 +151,13 @@ class PecaService {
   +Desativar(id : int) : void
   +Reativar(id : int) : void
   {static} -ObterEstoqueMinimo(dados : PecaDTO) : decimal
+  {static} -ObterPrecoUnitario(dados : PecaDTO) : decimal
 }
 
 class MovimentacaoService {
   +ListarPecasDisponiveis() : List<Peca>
   +ConsultarHistorico(pecaId : int?) : List<Movimentacao>
-  +RegistrarEntrada(pecaId : int, quantidade : decimal, usuarioId : int, observacao : string?) : ResultadoMovimentacao
+  +RegistrarEntrada(pecaId : int, quantidade : decimal, usuarioId : int, observacao : string?, precoUnitarioCompra : decimal? = null) : ResultadoMovimentacao
   +RegistrarSaida(pecaId : int, quantidade : decimal, usuarioId : int, observacao : string?) : ResultadoMovimentacao
   -BuscarPecaAtiva(pecaId : int) : Peca
 }
@@ -225,6 +239,7 @@ class "PecaSeed (record privado)" as PecaSeed {
   +UnidadeMedida : string
   +EstoqueMinimo : decimal
   +SaldoInicial : decimal
+  +PrecoUnitario : decimal
   +Categoria : string
 }
 
@@ -305,6 +320,8 @@ AppDbInitializer ..> PecaSeed
 
 AccountController ..> AutenticacaoService
 AccountController ..> LoginViewModel
+PecaDTO ..> PrecoUnitarioModelBinder
+MovimentacaoFormularioViewModel ..> PrecoUnitarioModelBinder
 CategoriasController ..> CategoriaService
 CategoriasController ..> CategoriaCadastroViewModel
 PecaController ..> PecaService
@@ -320,6 +337,7 @@ HomeController ..> ErrorViewModel
 note bottom
   Program.cs configura DI, SQLite, cookies e políticas de autorização.
   As entidades expõem propriedades C#; saldo, status e movimentação usam setters privados.
+  ValorTotal é derivado; Movimentacao guarda PrecoUnitario e SaldoApos como snapshot.
   O saldo e o status são alterados pelas operações de Peca, não pelo formulário.
 end note
 @enduml

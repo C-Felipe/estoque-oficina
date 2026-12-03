@@ -37,6 +37,20 @@ public class PecaServiceTests
         Assert.Equal(StatusPeca.SEM_ESTOQUE, peca.Status);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1.234)]
+    public void Cadastrar_PrecoNegativoOuComMaisDeDuasCasas_Recusa(decimal precoUnitario)
+    {
+        using var banco = CriarBanco();
+        var categoriaId = AdicionarCategoria(banco.DbContext);
+        var dados = CriarDados(categoriaId);
+        dados.PrecoUnitario = precoUnitario;
+        var servico = new PecaService(new PecaRepository(banco.DbContext));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => servico.Cadastrar(dados));
+    }
+
     [Fact]
     public void Desativar_ComSaldoPositivo_BloqueiaOperacao()
     {
@@ -84,11 +98,13 @@ public class PecaServiceTests
         var dados = CriarDados(categoriaId, "CODIGO-IGNORADO");
         dados.Nome = "Peça atualizada";
         dados.EstoqueMinimo = 3m;
+        dados.PrecoUnitario = 3.45m;
 
         var atualizada = servico.Atualizar(peca.Id, dados);
 
         Assert.Equal("PEC-001", atualizada.Codigo);
         Assert.Equal(3m, atualizada.QuantidadeAtual);
+        Assert.Equal(3.45m, atualizada.PrecoUnitario);
         Assert.Equal(StatusPeca.ESTOQUE_BAIXO, atualizada.Status);
     }
 
@@ -99,6 +115,7 @@ public class PecaServiceTests
             Nome = "Peça de teste",
             UnidadeMedida = "un",
             EstoqueMinimo = 1m,
+            PrecoUnitario = 0m,
             CategoriaId = categoriaId
         };
 

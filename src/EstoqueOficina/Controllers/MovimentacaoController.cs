@@ -77,13 +77,19 @@ public class MovimentacaoController(
         try
         {
             var resultado = tipo == TipoMovimentacao.ENTRADA
-                ? movimentacaoService.RegistrarEntrada(modelo.PecaId, quantidade, usuarioId, modelo.Observacao)
+                ? movimentacaoService.RegistrarEntrada(
+                    modelo.PecaId,
+                    quantidade,
+                    usuarioId,
+                    modelo.Observacao,
+                    modelo.PrecoUnitarioCompra)
                 : movimentacaoService.RegistrarSaida(modelo.PecaId, quantidade, usuarioId, modelo.Observacao);
 
             var peca = resultado.Movimentacao.Peca;
             TempData["MensagemSucesso"] =
                 $"{(tipo == TipoMovimentacao.ENTRADA ? "Entrada" : "Saída")} registrada com sucesso. " +
-                $"Novo saldo: {peca.QuantidadeAtual.ToString("0.###", CulturaPtBr)} {peca.UnidadeMedida}.";
+                $"Novo saldo: {peca.QuantidadeAtual.ToString("0.###", CulturaPtBr)} {peca.UnidadeMedida}. " +
+                $"Valor total: {resultado.Movimentacao.ValorTotal.ToString("C2", CulturaPtBr)}.";
             TempData["AlertaEstoqueBaixo"] = resultado.AlertaEstoqueBaixo;
             return RedirectToAction(acao);
         }
@@ -95,7 +101,10 @@ public class MovimentacaoController(
         }
         catch (ArgumentOutOfRangeException excecao)
         {
-            ModelState.AddModelError(nameof(modelo.Quantidade), excecao.Message);
+            var campo = tipo == TipoMovimentacao.ENTRADA && modelo.PrecoUnitarioCompra.HasValue
+                ? nameof(modelo.PrecoUnitarioCompra)
+                : nameof(modelo.Quantidade);
+            ModelState.AddModelError(campo, excecao.Message);
             modelo.Pecas = movimentacaoService.ListarPecasDisponiveis();
             return View(acao, modelo);
         }

@@ -1,6 +1,7 @@
 @model EstoqueOficina.Models.ConsultaPecasViewModel
 @{
     ViewData["Title"] = "Consultar peças";
+    var culturaPtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
 }
 
 <h1 class="mb-4">Consultar peças</h1>
@@ -34,6 +35,8 @@ else
                     <th scope="col">Nome</th>
                     <th scope="col">Categoria</th>
                     <th scope="col">Saldo</th>
+                    <th scope="col">Preço unitário</th>
+                    <th scope="col">Valor em estoque</th>
                     <th scope="col">Status</th>
                 </tr>
             </thead>
@@ -45,6 +48,8 @@ else
                         <td>@peca.Nome</td>
                         <td>@peca.Categoria.Nome</td>
                         <td>@peca.QuantidadeAtual.ToString("0.###") @peca.UnidadeMedida</td>
+                        <td>@peca.PrecoUnitario.ToString("C2", culturaPtBr)</td>
+                        <td>@((peca.QuantidadeAtual * peca.PrecoUnitario).ToString("C2", culturaPtBr))</td>
                         <td>
                             @switch (peca.Status)
                             {

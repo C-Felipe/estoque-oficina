@@ -27,6 +27,18 @@
             <input asp-for="Quantidade" class="form-control" type="text" inputmode="decimal" placeholder="Ex.: 2,5" required />
             <span asp-validation-for="Quantidade" class="text-danger"></span>
         </div>
+        @if (ViewData["Title"]?.ToString() == "Registrar entrada")
+        {
+            <div class="col-md-6">
+                <label asp-for="PrecoUnitarioCompra" class="form-label">Preço unitário desta compra (opcional)</label>
+                <input asp-for="PrecoUnitarioCompra"
+                       class="form-control"
+                       type="text"
+                       inputmode="decimal"
+                       placeholder="Ex.: 12,50" />
+                <span asp-validation-for="PrecoUnitarioCompra" class="text-danger"></span>
+            </div>
+        }
         <div class="col-12">
             <label asp-for="Observacao" class="form-label">Observação (opcional)</label>
             <textarea asp-for="Observacao" class="form-control" rows="3"></textarea>

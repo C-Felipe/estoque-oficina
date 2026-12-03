@@ -20,6 +20,9 @@ public class MovimentacaoServiceTests
             .RegistrarSaida(peca.Id, 4m, banco.UsuarioId, "Uso");
 
         Assert.Equal(6m, resultado.Movimentacao.Peca.QuantidadeAtual);
+        Assert.Equal(6m, resultado.Movimentacao.SaldoApos);
+        Assert.Equal(2.50m, resultado.Movimentacao.PrecoUnitario);
+        Assert.Equal(10m, resultado.Movimentacao.ValorTotal);
         Assert.Equal(TipoMovimentacao.SAIDA, resultado.Movimentacao.Tipo);
         Assert.False(resultado.AlertaEstoqueBaixo);
         Assert.Equal(6m, banco.DbContext.Pecas.Find(peca.Id)!.QuantidadeAtual);
@@ -81,8 +84,34 @@ public class MovimentacaoServiceTests
 
         Assert.Equal(TipoMovimentacao.ENTRADA, resultado.Movimentacao.Tipo);
         Assert.Equal(20m, resultado.Movimentacao.Peca.QuantidadeAtual);
+        Assert.Equal(20m, resultado.Movimentacao.SaldoApos);
+        Assert.Equal(2.50m, resultado.Movimentacao.PrecoUnitario);
+        Assert.Equal(50m, resultado.Movimentacao.ValorTotal);
         Assert.Equal(StatusPeca.DISPONIVEL, resultado.Movimentacao.Peca.Status);
         Assert.False(resultado.AlertaEstoqueBaixo);
+    }
+
+    [Fact]
+    public void RegistrarEntrada_PrecoInformadoAtualizaPecaESnapshotDoHistorico()
+    {
+        using var banco = CriarBanco();
+        var peca = CriarPeca(banco.DbContext, 0m, 1m, 1.25m);
+        var servico = CriarServico(banco.DbContext);
+
+        var resultado = servico.RegistrarEntrada(peca.Id, 2m, banco.UsuarioId, null, 3.45m);
+
+        Assert.Equal(3.45m, resultado.Movimentacao.Peca.PrecoUnitario);
+        Assert.Equal(3.45m, resultado.Movimentacao.PrecoUnitario);
+        Assert.Equal(2m, resultado.Movimentacao.SaldoApos);
+        Assert.Equal(6.90m, resultado.Movimentacao.ValorTotal);
+
+        peca.AtualizarPrecoUnitario(8.99m);
+        new PecaRepository(banco.DbContext).Salvar(peca);
+        var movimentacaoSalva = new MovimentacaoRepository(banco.DbContext).ListarPorPeca(peca.Id).Single();
+
+        Assert.Equal(3.45m, movimentacaoSalva.PrecoUnitario);
+        Assert.Equal(2m, movimentacaoSalva.SaldoApos);
+        Assert.Equal(6.90m, movimentacaoSalva.ValorTotal);
     }
 
     [Theory]
@@ -245,13 +274,23 @@ public class MovimentacaoServiceTests
             new UsuarioRepository(dbContext),
             new TransacaoRepository(dbContext));
 
-    private static Peca CriarPeca(AppDbContext dbContext, decimal saldo, decimal estoqueMinimo)
+    private static Peca CriarPeca(
+        AppDbContext dbContext,
+        decimal saldo,
+        decimal estoqueMinimo,
+        decimal precoUnitario = 2.50m)
     {
         var categoria = new Categoria($"Geral {Guid.NewGuid()}");
         dbContext.Categorias.Add(categoria);
         dbContext.SaveChanges();
 
-        var peca = new Peca($"PEC-{Guid.NewGuid():N}", "Peça de teste", "un", estoqueMinimo, categoria.Id);
+        var peca = new Peca(
+            $"PEC-{Guid.NewGuid():N}",
+            "Peça de teste",
+            "un",
+            estoqueMinimo,
+            categoria.Id,
+            precoUnitario);
         if (saldo > 0)
         {
             peca.Adicionar(saldo);

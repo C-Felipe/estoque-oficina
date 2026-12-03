@@ -6,7 +6,13 @@ public class Peca
     {
     }
 
-    public Peca(string codigo, string nome, string unidadeMedida, decimal estoqueMinimo, int categoriaId)
+    public Peca(
+        string codigo,
+        string nome,
+        string unidadeMedida,
+        decimal estoqueMinimo,
+        int categoriaId,
+        decimal precoUnitario = 0m)
     {
         Codigo = codigo;
         Nome = nome;
@@ -14,6 +20,7 @@ public class Peca
         EstoqueMinimo = estoqueMinimo;
         CategoriaId = categoriaId;
         Status = StatusPeca.SEM_ESTOQUE;
+        AtualizarPrecoUnitario(precoUnitario);
     }
 
     public int Id { get; private set; }
@@ -22,12 +29,26 @@ public class Peca
     public string UnidadeMedida { get; set; } = string.Empty;
     public decimal QuantidadeAtual { get; private set; }
     public decimal EstoqueMinimo { get; set; }
+    public decimal PrecoUnitario { get; private set; }
     public StatusPeca Status { get; private set; }
     public int CategoriaId { get; set; }
     public Categoria Categoria { get; set; } = null!;
     public ICollection<Movimentacao> Movimentacoes { get; private set; } = new List<Movimentacao>();
 
     public bool PossuiSaldo(decimal quantidade) => QuantidadeAtual >= quantidade;
+
+    public void AtualizarPrecoUnitario(decimal precoUnitario)
+    {
+        // RN11
+        if (precoUnitario < 0 || decimal.Round(precoUnitario, 2) != precoUnitario)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(precoUnitario),
+                "O preço unitário deve ser não negativo e ter no máximo duas casas decimais.");
+        }
+
+        PrecoUnitario = precoUnitario;
+    }
 
     public void Adicionar(decimal quantidade)
     {

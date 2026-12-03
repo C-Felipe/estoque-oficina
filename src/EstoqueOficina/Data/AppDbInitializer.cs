@@ -45,26 +45,38 @@ public static class AppDbInitializer
         var categorias = await dbContext.Categorias.ToDictionaryAsync(categoria => categoria.Nome);
         var dadosPecas = new[]
         {
-            new PecaSeed("AGUA-001", "Água destilada", "L", 2m, 10m, "Fluidos"),
-            new PecaSeed("OLEO-001", "Óleo de motor 5W30", "L", 5m, 20m, "Lubrificantes"),
-            new PecaSeed("OLEO-002", "Fluido de freio DOT 4", "L", 2m, 6m, "Fluidos"),
-            new PecaSeed("LUB-001", "Graxa multiuso", "kg", 1m, 4.5m, "Lubrificantes"),
-            new PecaSeed("FILT-001", "Filtro de óleo", "un", 4m, 12m, "Filtros"),
-            new PecaSeed("FILT-002", "Filtro de ar", "un", 3m, 8m, "Filtros"),
-            new PecaSeed("FILT-003", "Filtro de combustível", "un", 3m, 0m, "Filtros"),
-            new PecaSeed("FIXA-001", "Parafuso M8", "un", 10m, 50m, "Fixação"),
-            new PecaSeed("FIXA-002", "Porca M8", "un", 10m, 5m, "Fixação"),
-            new PecaSeed("FIXA-003", "Arruela M8", "un", 10m, 2m, "Fixação")
+            new PecaSeed("AGUA-001", "Água destilada", "L", 2m, 10m, 2.50m, "Fluidos"),
+            new PecaSeed("OLEO-001", "Óleo de motor 5W30", "L", 5m, 20m, 39.90m, "Lubrificantes"),
+            new PecaSeed("OLEO-002", "Fluido de freio DOT 4", "L", 2m, 6m, 22.75m, "Fluidos"),
+            new PecaSeed("LUB-001", "Graxa multiuso", "kg", 1m, 4.5m, 18.50m, "Lubrificantes"),
+            new PecaSeed("FILT-001", "Filtro de óleo", "un", 4m, 12m, 24.90m, "Filtros"),
+            new PecaSeed("FILT-002", "Filtro de ar", "un", 3m, 8m, 19.90m, "Filtros"),
+            new PecaSeed("FILT-003", "Filtro de combustível", "un", 3m, 0m, 31.50m, "Filtros"),
+            new PecaSeed("FIXA-001", "Parafuso M8", "un", 10m, 50m, 0.75m, "Fixação"),
+            new PecaSeed("FIXA-002", "Porca M8", "un", 10m, 5m, 0.50m, "Fixação"),
+            new PecaSeed("FIXA-003", "Arruela M8", "un", 10m, 2m, 0.25m, "Fixação")
         };
 
         foreach (var dado in dadosPecas)
         {
-            if (await dbContext.Pecas.AnyAsync(peca => peca.Codigo == dado.Codigo))
+            var existente = await dbContext.Pecas.SingleOrDefaultAsync(peca => peca.Codigo == dado.Codigo);
+            if (existente is not null)
             {
+                if (existente.PrecoUnitario == 0m)
+                {
+                    existente.AtualizarPrecoUnitario(dado.PrecoUnitario);
+                }
+
                 continue;
             }
 
-            var peca = new Peca(dado.Codigo, dado.Nome, dado.UnidadeMedida, dado.EstoqueMinimo, categorias[dado.Categoria].Id);
+            var peca = new Peca(
+                dado.Codigo,
+                dado.Nome,
+                dado.UnidadeMedida,
+                dado.EstoqueMinimo,
+                categorias[dado.Categoria].Id,
+                dado.PrecoUnitario);
             dbContext.Pecas.Add(peca);
             if (dado.SaldoInicial > 0)
             {
@@ -108,5 +120,6 @@ public static class AppDbInitializer
         string UnidadeMedida,
         decimal EstoqueMinimo,
         decimal SaldoInicial,
+        decimal PrecoUnitario,
         string Categoria);
 }

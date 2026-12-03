@@ -63,7 +63,7 @@ else formulário válido
         Tela --> Resp : exibe mensagem
       else usuário encontrado
         create "movimentacao : Movimentacao" as Mov
-        Svc -> Mov : constrói SAIDA, quantidade, data, observação, peça e usuário
+        Svc -> Mov : constrói SAIDA; construtor captura preço atual e saldo após
         Svc -> MovRepo : Salvar(movimentacao)
         MovRepo -> Banco : SaveChanges()
         Svc -> Peca : EstaAbaixoDoMinimo()
@@ -73,9 +73,17 @@ else formulário válido
         Transacao --> Ctrl : ResultadoMovimentacao
         Ctrl -> Ctrl : adiciona confirmação e alerta em TempData
         Ctrl --> Tela : redireciona à tela de saída
-        Tela --> Resp : exibe confirmação e alerta (se aplicável)
+        Tela --> Resp : exibe confirmação com valor total e alerta (se aplicável)
       end
     end
   end
 end
+
+note over Peca, Mov
+  Na entrada, um preço de compra opcional atualiza Peca.PrecoUnitario
+  antes do snapshot. Na saída, usa-se o preço atual da peça.
+  Movimentacao mantém PrecoUnitario e SaldoApos imutáveis;
+  ValorTotal é quantidade multiplicada pelo preço registrado.
+  A confirmação mostra ValorTotal em moeda pt-BR.
+end note
 @enduml

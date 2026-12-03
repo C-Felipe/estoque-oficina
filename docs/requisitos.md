@@ -27,6 +27,9 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 | RF08 | **Consultar histórico de movimentações:** listar entradas e saídas, filtrando por peça. | Responsável | UC06 Consultar histórico |
 | RF09 | **Alertar estoque baixo:** exibir alerta quando uma movimentação deixar o saldo igual ou abaixo do estoque mínimo. | Sistema | UC08 Alertar estoque baixo |
 | RF10 | **Gerenciar categorias:** cadastrar e listar categorias de peças (ex.: lubrificantes, filtros, fixação). | Responsável | UC03 Gerenciar peças |
+| RF11 | **Cadastrar e editar preço unitário:** informar e atualizar o preço unitário da peça. | Responsável | UC03 Gerenciar peças |
+| RF12 | **Exibir valores do estoque:** na consulta e na lista de peças, exibir o preço unitário e o valor em estoque (saldo multiplicado pelo preço unitário). | Ambos (consulta) / Responsável (lista) | UC02 Consultar peças e saldo / UC03 Gerenciar peças |
+| RF13 | **Consultar valores no histórico:** cada movimentação exibe o preço unitário da época, o valor total e o saldo após a movimentação. | Responsável | UC06 Consultar histórico |
 
 ## 4. Regras de negócio
 
@@ -42,6 +45,9 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 | RN08 | **Desativação:** uma peça só pode ser desativada com saldo zero. Peça inativa não recebe movimentações e não aparece na consulta comum. |
 | RN09 | **Saldo inicial:** toda peça é cadastrada com saldo zero. O primeiro estoque entra por "Registrar entrada". |
 | RN10 | **Status da peça:** derivado do saldo: Sem Estoque (saldo = 0), Estoque Baixo (0 < saldo <= mínimo) ou Disponível (saldo > mínimo). Inativa é um estado à parte (RN08). |
+| RN11 | **Preço válido:** o preço unitário da peça não pode ser negativo; usa `decimal` com duas casas decimais. |
+| RN12 | **Snapshot da movimentação:** cada movimentação imutável guarda o preço unitário vigente no lançamento e o saldo após a movimentação. Alterações posteriores no preço da peça não modificam o histórico. |
+| RN13 | **Valor total da movimentação:** corresponde à quantidade movimentada multiplicada pelo preço unitário registrado naquela movimentação. |
 
 ## 5. Requisitos não funcionais
 
@@ -49,14 +55,14 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 - **Persistência:** dados em banco de dados (SQLite) que permanecem após fechar o sistema.
 - **Confiabilidade:** saldo e movimentação são gravados na mesma transação.
 - **Segurança básica:** senhas armazenadas com hash e funções restritas por perfil.
-- **Tipo numérico:** quantidades usam `decimal` (litros e frações).
+- **Tipo numérico:** quantidades e preços usam `decimal`; o preço unitário tem duas casas decimais e a interface aceita e apresenta valores em formato pt-BR.
 
 ## 6. Modelo de domínio (resumo)
 
 - **Usuario:** nome, login, senha (hash), perfil (`PerfilUsuario`).
 - **Categoria:** nome.
-- **Peca:** código, nome, unidade de medida, quantidade atual, estoque mínimo, status (`StatusPeca`).
-- **Movimentacao:** tipo (`TipoMovimentacao`: ENTRADA ou SAIDA), quantidade, data e hora, observação.
+- **Peca:** código, nome, unidade de medida, quantidade atual, estoque mínimo, preço unitário, status (`StatusPeca`).
+- **Movimentacao:** tipo (`TipoMovimentacao`: ENTRADA ou SAIDA), quantidade, data e hora, observação, preço unitário da época, saldo após e valor total derivado.
 - **Relações:** Categoria 1..* Peca; Peca 1..* Movimentacao; Usuario 1..* Movimentacao.
 
 ## 7. Ciclo de vida da peça (estados)
@@ -74,6 +80,7 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 | RN01, RN02 | Sequência e atividades (decisões "Saldo suficiente?") |
 | RN05, RN10 | Atividades (alerta) e estados (transições) |
 | RN07 | Casos de uso (atores x casos de uso) |
+| RF11, RF12, RF13, RN11, RN12, RN13 | Classes de projeto, sequência (entrada e saída) |
 
 ## 9. Cenários de teste previstos
 
@@ -82,3 +89,8 @@ Este arquivo é a fonte da verdade dos requisitos. O código e os diagramas (`do
 - **CT03:** alerta de estoque baixo (RF09, RN05, RN10).
 - **CT04:** entrada em peça recém-cadastrada (RF06, RN03).
 - **CT05:** restrição de perfil para o Mecânico (RN07).
+- **CT06:** saldo após registrado corretamente em uma entrada.
+- **CT07:** saldo após registrado corretamente em uma saída.
+- **CT08:** preço unitário da movimentação permanece igual após alterar o preço da peça (RN12).
+- **CT09:** preço unitário negativo é recusado (RN11).
+- **CT10:** valor total da movimentação corresponde a quantidade multiplicada pelo preço unitário histórico (RN13).

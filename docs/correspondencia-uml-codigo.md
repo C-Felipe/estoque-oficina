@@ -22,6 +22,7 @@ implementação e resume onde as regras de negócio são aplicadas.
 | `HistoricoMovimentacoesViewModel` | `src/EstoqueOficina/Models/HistoricoMovimentacoesViewModel.cs` |
 | `MovimentacaoFormularioViewModel` | `src/EstoqueOficina/Models/MovimentacaoFormularioViewModel.cs` |
 | `ErrorViewModel` | `src/EstoqueOficina/Models/ErrorViewModel.cs` |
+| `PrecoUnitarioModelBinder` | `src/EstoqueOficina/ModelBinding/PrecoUnitarioModelBinder.cs` |
 | `AutenticacaoService` | `src/EstoqueOficina/Services/AutenticacaoService.cs` |
 | `CategoriaService` | `src/EstoqueOficina/Services/CategoriaService.cs` |
 | `PecaService` | `src/EstoqueOficina/Services/PecaService.cs` |
@@ -49,6 +50,23 @@ O diagrama representa as classes de domínio e aplicação; classes geradas pela
 migrations do EF Core foram deixadas fora. `Program.cs` é o ponto de composição: registra SQLite, repositórios, serviços,
 autenticação por cookie, autorização e a inicialização do banco.
 
+## Divergências identificadas e sincronizadas nesta fase
+
+- `Peca` e `PecaDTO` receberam `PrecoUnitario`; `Peca.AtualizarPrecoUnitario` aplica a regra de valor não negativo e até duas casas.
+- `Movimentacao` passou a guardar `PrecoUnitario` e `SaldoApos`; `ValorTotal` é derivado e não persistido.
+- `MovimentacaoFormularioViewModel` inclui o preço opcional de entrada, interpretado por `PrecoUnitarioModelBinder`.
+- `MovimentacaoService.RegistrarEntrada` recebe o preço opcional; `PecaService` também usa o helper privado `ObterPrecoUnitario`.
+- `PecaSeed` inclui preços para as peças de demonstração.
+- Essas diferenças agora constam nos diagramas 02, 03 e 04. O diagrama 06 não mudou, pois as regras de preço não alteram os estados da peça.
+
+## Requisitos RF11 a RF13
+
+| Requisito | Implementação |
+|---|---|
+| RF11 — cadastrar/editar preço unitário | `PecaService.Cadastrar` e `PecaService.Atualizar` usam `Peca.AtualizarPrecoUnitario`; formulários em `Views/Peca/Formulario.cshtml`. |
+| RF12 — exibir preço e valor em estoque | `PecaController.Index` e `PecaController.Consultar`; `Views/Peca/Index.cshtml` calcula o total geral e `Views/Peca/Consultar.cshtml` apresenta o preço e o valor da peça. |
+| RF13 — valores e saldo no histórico | `Movimentacao` guarda os snapshots e calcula `ValorTotal`; `Views/Movimentacao/Historico.cshtml` apresenta preço unitário, valor total e saldo após com a unidade. |
+
 ## Regras de negócio RN01 a RN10
 
 | Regra | Implementação |
@@ -63,6 +81,14 @@ autenticação por cookie, autorização e a inicialização do banco.
 | RN08 — desativação | `Peca.Desativar`, `Peca.Reativar` e validação de peça ativa em `Models/Peca.cs`; consultas comuns filtram inativas em `Repositories/PecaRepository.cs`, método `BuscarPorNome`; `MovimentacaoService` rejeita peças inativas. Testes: `PecaServiceTests.Desativar_ComSaldoPositivo_BloqueiaOperacao`, `Reativar_PecaInativa_RetornaParaSemEstoque` e testes de peça inativa em `MovimentacaoServiceTests.cs`/`PecaRepositoryTests.cs`. |
 | RN09 — saldo inicial zero | O construtor de `Peca` inicia `QuantidadeAtual` em zero em `Models/Peca.cs`; `PecaService.Cadastrar` não recebe saldo. Teste: `PecaServiceTests.Cadastrar_PecaNova_NasceSemEstoque`. |
 | RN10 — status derivado | `Peca.AtualizarStatus` e `Peca.EstaAbaixoDoMinimo` em `Models/Peca.cs`; atualização após cadastro/edição e movimentações em `PecaService` e `MovimentacaoService`. Testes de estados em `PecaTests` e `MovimentacaoServiceTests`. |
+
+## Regras de negócio RN11 a RN13
+
+| Regra | Implementação |
+|---|---|
+| RN11 — preço não negativo, duas casas | `Peca.AtualizarPrecoUnitario` em `Models/Peca.cs`; validação de formulário em `Models/PecaDTO.cs` e parsing pt-BR em `ModelBinding/PrecoUnitarioModelBinder.cs`. Testes: `PecaDTOTests.Validar_PrecoNegativoOuComMaisDeDuasCasas_RetornaErro`, `PecaServiceTests.Cadastrar_PrecoNegativoOuComMaisDeDuasCasas_Recusa` e `PecaDTOTests.ConverterPreco_AceitaFormatoPtBr`. |
+| RN12 — preço e saldo após imutáveis | O construtor de `Movimentacao` captura o preço vigente e o saldo da peça depois de `Adicionar`/`Retirar`; persistência em `MovimentacaoService.RegistrarEntrada` e `RegistrarSaida`. Teste: `MovimentacaoServiceTests.RegistrarEntrada_PrecoInformadoAtualizaPecaESnapshotDoHistorico`. |
+| RN13 — total calculado pelo snapshot | `Movimentacao.ValorTotal` é calculado como `Quantidade * PrecoUnitario`; teste de total em `MovimentacaoServiceTests.RegistrarSaida_ComSaldoSuficiente_AtualizaSaldoEGravaMovimentacao` e `RegistrarEntrada_PrecoInformadoAtualizaPecaESnapshotDoHistorico`. |
 
 ## Cenários CT01 a CT05
 

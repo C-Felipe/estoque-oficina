@@ -16,7 +16,7 @@ Prazo curto: priorize um MVP funcional, simples e fácil de explicar.
 - Não adicione bibliotecas além das necessárias.
 
 ## Fonte da verdade
-- Diagramas em `docs/*.puml` e requisitos em `docs/requisitos.md` (RF01 a RF10 e RN01 a RN10).
+- Diagramas em `docs/*.puml` e requisitos em `docs/requisitos.md` (RF01 a RF13 e RN01 a RN13).
 - Use exatamente os nomes de classes, métodos, enums e relacionamentos dos diagramas de projeto.
 - Se precisar divergir de um diagrama, NÃO mude em silêncio: pare e me diga o que muda e por quê.
 - Ao final de cada fase, liste o que ficou diferente dos diagramas.
@@ -39,6 +39,8 @@ Prazo curto: priorize um MVP funcional, simples e fácil de explicar.
 - Peça nasce com saldo zero. Só pode ser desativada com saldo zero. Exclusão é lógica (Inativa).
 - Peça inativa não recebe movimentações e não aparece na consulta comum.
 - Código da peça é único.
+- Preço unitário não pode ser negativo e usa duas casas decimais.
+- Cada movimentação guarda o preço unitário e o saldo após o lançamento; seu valor total é quantidade vezes o preço registrado.
 - Somente `ResponsavelEstoque` cadastra, altera e desativa peças e registra movimentações. `Mecanico` apenas consulta.
 
 ## Estilo de código

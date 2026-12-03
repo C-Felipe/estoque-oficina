@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace EstoqueOficina.Models;
 
 public class Movimentacao
@@ -27,6 +29,8 @@ public class Movimentacao
 
         Tipo = tipo;
         Quantidade = quantidade;
+        PrecoUnitario = peca.PrecoUnitario;
+        SaldoApos = peca.QuantidadeAtual;
         DataHora = dataHora;
         Observacao = observacao;
         Peca = peca;
@@ -36,6 +40,10 @@ public class Movimentacao
     public int Id { get; private set; }
     public TipoMovimentacao Tipo { get; private set; }
     public decimal Quantidade { get; private set; }
+    public decimal PrecoUnitario { get; private set; }
+    public decimal SaldoApos { get; private set; }
+    [NotMapped]
+    public decimal ValorTotal => Quantidade * PrecoUnitario;
     public DateTime DataHora { get; private set; }
     public string? Observacao { get; private set; }
     public int PecaId { get; private set; }

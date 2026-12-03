@@ -17,10 +17,20 @@ public class MovimentacaoService(
             ? movimentacaoRepository.ListarPorPeca(pecaId.Value)
             : movimentacaoRepository.ListarTodas();
 
-    public ResultadoMovimentacao RegistrarEntrada(int pecaId, decimal quantidade, int usuarioId, string? observacao) =>
+    public ResultadoMovimentacao RegistrarEntrada(
+        int pecaId,
+        decimal quantidade,
+        int usuarioId,
+        string? observacao,
+        decimal? precoUnitarioCompra = null) =>
         transacaoRepository.Executar(() =>
         {
             var peca = BuscarPecaAtiva(pecaId);
+            if (precoUnitarioCompra.HasValue)
+            {
+                peca.AtualizarPrecoUnitario(precoUnitarioCompra.Value);
+            }
+
             peca.Adicionar(quantidade); // RN02, RN03
             peca.AtualizarStatus(); // RN10
             pecaRepository.Salvar(peca);

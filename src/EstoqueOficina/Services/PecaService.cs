@@ -20,7 +20,8 @@ public class PecaService(IPecaRepository pecaRepository)
             dados.Nome.Trim(),
             dados.UnidadeMedida.Trim(),
             ObterEstoqueMinimo(dados),
-            dados.CategoriaId);
+            dados.CategoriaId,
+            ObterPrecoUnitario(dados));
         pecaRepository.Salvar(peca);
         return peca;
     }
@@ -33,6 +34,7 @@ public class PecaService(IPecaRepository pecaRepository)
         peca.Nome = dados.Nome.Trim();
         peca.UnidadeMedida = dados.UnidadeMedida.Trim();
         peca.EstoqueMinimo = ObterEstoqueMinimo(dados);
+        peca.AtualizarPrecoUnitario(ObterPrecoUnitario(dados));
         peca.CategoriaId = dados.CategoriaId;
         // RN10
         peca.AtualizarStatus();
@@ -72,4 +74,8 @@ public class PecaService(IPecaRepository pecaRepository)
     private static decimal ObterEstoqueMinimo(PecaDTO dados) =>
         dados.EstoqueMinimo
         ?? throw new ArgumentException("Informe o estoque mínimo.", nameof(dados));
+
+    private static decimal ObterPrecoUnitario(PecaDTO dados) =>
+        dados.PrecoUnitario
+        ?? throw new ArgumentException("Informe o preço unitário.", nameof(dados));
 }
